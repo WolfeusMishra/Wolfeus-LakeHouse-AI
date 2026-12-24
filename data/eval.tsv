@@ -1,0 +1,6 @@
+On a fresh install the first login fails but the second succeeds.	The first login fails on fresh installs.	Trace the first login on a clean installation.
+Prices in the receipt PDF are rounded to whole dollars.	Receipt PDFs lose cents.	Check currency formatting in the PDF.
+We need to download a list of invoices as a spreadsheet.	Users need spreadsheet exports for invoices.	Define the invoice export columns.
+The audio player keeps running after I close its window.	Audio continues after the player closes.	Check playback cleanup on window close.
+The latest release takes five seconds to open the contacts screen.	Opening contacts is slow in the latest release.	Profile contacts loading across releases.
+The help link leads to a 404 page from the checkout screen.	The checkout help link is broken.	Verify the link against the current help URL.

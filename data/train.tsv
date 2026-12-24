@@ -1,0 +1,30 @@
+After switching themes the menu text disappears on dark backgrounds.	Menu text is invisible in dark mode.	Check the menu text contrast in both themes.
+Our CSV export shows dates one day early for users in California.	CSV dates shift by one day in California.	Test export with a Pacific time zone.
+Clicking Save twice creates duplicate records on slow networks.	Repeated saves create duplicate records.	Reproduce with a delayed save request.
+The dashboard spinner keeps going when the server returns a 500.	The dashboard hangs on a server error.	Check the loading state after a failed request.
+I cannot use Tab to reach the profile button.	The profile button is unreachable by keyboard.	Inspect the button's tab order.
+Search for a name with an apostrophe returns no results.	Search fails for names containing apostrophes.	Test the query with an apostrophe.
+The app crashes when opening a project with no files.	Empty projects crash the app.	Reproduce with a new empty project.
+We need a way to filter tasks by their owner.	Task lists need an owner filter.	Define the owner filter options.
+Opening the calendar on mobile hides the last column.	The calendar clips its last column on mobile.	Check the layout at narrow widths.
+The upload progress jumps to 100 percent before the transfer finishes.	Upload progress reaches 100% too early.	Compare progress events with transfer completion.
+When I reset my password I get two emails.	Password resets send duplicate emails.	Trace email delivery for a single reset.
+The API docs still show the old route for adding a user.	The user creation route is outdated in the docs.	Compare the example with the current API route.
+Every time I reload the page the selected language goes back to English.	Reloading resets the selected language.	Inspect how language preferences are saved.
+Long filenames are pushing the delete button outside the dialog.	Long filenames hide the delete button.	Test wrapping in the dialog.
+Please add a copy button for the generated link.	Users need a way to copy generated links.	Add a copy action beside the link.
+If I type a space after my email the form says it is invalid.	Trailing spaces cause email validation errors.	Test validation after trimming whitespace.
+The weekly report includes archived projects.	Archived projects appear in weekly reports.	Check the report's project filter.
+The test suite fails only when run in parallel.	Parallel test runs fail.	Identify tests that share state.
+The sidebar is still expanded when I reopen the app after collapsing it.	The sidebar forgets its collapsed state.	Check preference persistence on restart.
+My notifications show up in the wrong order after syncing.	Syncing changes notification order.	Inspect sorting after a sync.
+There is no error message when a file exceeds the size limit.	Oversized files fail without feedback.	Add a size limit message to the upload form.
+The settings page ignores the browser zoom level and cuts off labels.	Zooming clips settings labels.	Test the layout at 200% zoom.
+The build now takes eight minutes instead of two after updating dependencies.	Build time increased after a dependency update.	Profile the build before and after the update.
+Clicking back from a detail page resets the list to page one.	Back navigation resets pagination.	Check how the list stores the current page.
+The installation guide skips the database setup step.	The guide omits database setup.	Document the required database configuration.
+I want to see the total number of items in the cart.	The cart needs an item count.	Define how quantities contribute to the count.
+The map stays blank until I resize my browser.	The map only renders after resizing.	Check the initial container dimensions.
+The report export ignores the selected date range.	Exports ignore the date filter.	Inspect the export request parameters.
+I can save a task without a title even though it is required.	Tasks can be saved without a required title.	Test validation with a blank title.
+A screen reader announces the close icon as an unlabeled button.	The close button lacks an accessible name.	Add an accessible label to the button.

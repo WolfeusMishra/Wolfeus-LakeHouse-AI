@@ -1,0 +1,106 @@
+import csv
+import json
+import os
+import random
+from pathlib import Path
+
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+from jarvis import BASE, Jarvis, prompt
+
+
+def read_examples(split):
+    with open(f"data/{split}.tsv", encoding="utf-8") as source:
+        return list(csv.reader(source, delimiter="\t"))
+
+
+def encode(tokenizer, row):
+    issue, summary, step = row
+    prefix = tokenizer.encode(prompt(tokenizer, issue), add_special_tokens=False)
+    answer = tokenizer.encode(f"Summary: {summary}\nNext step: {step}",
+                              add_special_tokens=False)
+    tokens = prefix + answer + [tokenizer.eos_token_id]
+    inputs = torch.tensor([tokens])
+    labels = inputs.clone()
+    labels[:, :len(prefix)] = -100
+    return {"input_ids": inputs, "labels": labels}
+
+
+@torch.inference_mode()
+def evaluate(assistant, examples):
+    assistant.model.eval()
+    results = []
+    for row in examples:
+        loss = assistant.model(**encode(assistant.tokenizer, row)).loss.item()
+        response = assistant.summarize(row[0])
+        lines = response.splitlines()
+        formatted = (len(lines) == 2 and lines[0].startswith("Summary: ")
+                     and lines[1].startswith("Next step: "))
+        results.append({"issue": row[0], "reference": row[1:], "response": response,
+                        "loss": loss, "format_ok": formatted})
+    return {
+        "mean_loss": sum(item["loss"] for item in results) / len(results),
+        "formatted": sum(item["format_ok"] for item in results),
+        "examples": results,
+    }
+
+
+def main():
+    torch.manual_seed(42)
+    rng = random.Random(42)
+    output = Path("output")
+    output.mkdir(exist_ok=True)
+    model_path = output / "model"
+    tokenizer = AutoTokenizer.from_pretrained(BASE)
+    model = AutoModelForCausalLM.from_pretrained(
+        BASE, use_safetensors=True, revision=tokenizer.init_kwargs.get("_commit_hash"))
+    examples = read_examples("train")
+    held_out = read_examples("eval")
+    if {row[0] for row in examples} & {row[0] for row in held_out}:
+        raise ValueError("Training and evaluation issues overlap")
+    model.save_pretrained("baseline")
+    del model
+    tokenizer.save_pretrained("baseline")
+    baseline = evaluate(Jarvis("baseline"), held_out)
+    model = AutoModelForCausalLM.from_pretrained("baseline").train()
+    optimizer = torch.optim.AdamW(model.parameters(), lr=2e-5)
+    for epoch in range(3):
+        rng.shuffle(examples)
+        for row in examples:
+            optimizer.zero_grad(set_to_none=True)
+            loss = model(**encode(tokenizer, row)).loss
+            if not torch.isfinite(loss):
+                raise ValueError("Non-finite training loss")
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            optimizer.step()
+        print(f"Finished epoch {epoch + 1}", flush=True)
+    model.save_pretrained(model_path)
+    tokenizer.save_pretrained(model_path)
+    del optimizer, model
+    jarvis = Jarvis(model_path)
+    trained = evaluate(jarvis, held_out)
+    report = {"base": BASE, "training_examples": len(examples),
+              "baseline": baseline, "jarvis": trained}
+    issue = os.environ.get("ISSUE", "").strip()
+    if issue:
+        report["custom_response"] = jarvis.summarize(issue)
+    (output / "evaluation.json").write_text(json.dumps(report, indent=2, allow_nan=False))
+    summary = f"""## Jarvis v1
+
+| Model | Mean held-out loss | Correct format |
+| --- | ---: | ---: |
+| Base | {baseline['mean_loss']:.3f} | {baseline['formatted']}/{len(held_out)} |
+| Jarvis | {trained['mean_loss']:.3f} | {trained['formatted']}/{len(held_out)} |
+
+Lower loss indicates a better fit to the reference answers. Review the generated text in evaluation.json for accuracy.
+"""
+    print(summary)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as target:
+            target.write(summary)
+
+
+if __name__ == "__main__":
+    main()
