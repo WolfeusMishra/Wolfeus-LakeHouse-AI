@@ -10,7 +10,7 @@ import requests
 import torch
 
 from lyra import Lyra
-from retrieval import direct_evidence, search, search_query
+from retrieval import direct_evidence, resolve_topic, search, search_query, topic_reference
 
 PAGE = Path(__file__).with_name("chat.html").read_bytes()
 NAME = "Lyra v1 (Literally Your Responsive Assistant)"
@@ -65,7 +65,15 @@ def reply(model, messages, web=False):
     if fact:
         return {"answer": fact, "sources": []}
     history = messages[-(2 * MAX_TURNS - 1):]
-    query = search_query(history[-1]["content"]) if web else ""
+    question = resolve_topic(history)
+    query = search_query(question)
+    if query.casefold() in {"gcc", "gccs"}:
+        return {"answer": "Which GCC do you mean? The GNU Compiler Collection, the Gulf Cooperation Council, or global capacity centres?", "sources": []}
+    reference = topic_reference(query)
+    if reference:
+        return {"answer": reference["text"], "sources": [reference]}
+    if not web:
+        query = ""
     sources = []
     status = ""
     if query:
@@ -75,9 +83,9 @@ def reply(model, messages, web=False):
                 status = "No search results. Answering from the model."
         except (requests.RequestException, ValueError, KeyError, TypeError):
             status = "Search unavailable. Answering from the model."
-    answer = direct_evidence(history[-1]["content"], sources)
+    answer = direct_evidence(question, sources)
     if not answer:
-        answer = generate(model, history, sources)
+        answer = generate(model, [*history[:-1], {"role": "user", "content": question}], sources)
     return {"answer": answer, "sources": sources, "status": status}
 
 

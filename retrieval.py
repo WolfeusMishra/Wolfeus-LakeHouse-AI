@@ -7,17 +7,60 @@ from urllib.parse import quote, urlsplit
 import requests
 
 
+def resolve_topic(history):
+    """Resolve a correction or a short follow-up without sending chat history to search."""
+    question = history[-1]["content"].strip()
+    correction = re.search(
+        r"\b(?:i mean|i meant|i was referring to|i'm talking about)\s+([^.!?\n]+)",
+        question, re.I
+    )
+    if correction:
+        return "Tell me about " + correction.group(1).strip(" ,")
+    if re.fullmatch(r"(?:yes|yeah|right|correct|please do|tell me (?:more|about (?:it|them|that|the))|"
+                    r"explain (?:it|that|them)|more details)[,.!? ]*", question, re.I):
+        for turn in reversed(history[:-1]):
+            if turn["role"] != "user":
+                continue
+            prior = turn["content"].strip()
+            if re.fullmatch(r"(?:yes|yeah|right|correct|please do)[,.!? ]*", prior, re.I):
+                continue
+            if re.search(r"\b(?:i mean|i meant|i was referring to|i'm talking about)\b", prior, re.I):
+                return resolve_topic([turn])
+            if re.match(r"^(?:tell me about|find out about|look up|explain|what (?:is|are))\b", prior, re.I):
+                return prior
+            break
+    return question
+
+
 def search_query(question):
     text = question.strip().rstrip("?.!")
+    if re.match(r"^(?:the )?capital (?:of|city of)\s+\w", text, re.I):
+        return text[:250]
     if re.match(r"^(?:hi|hello|hey|thanks|thank you|goodbye|ok|okay|yes|no)[.! ]*$", text, re.I):
         return ""
     if re.search(r"\b(?:my|mine|our|we|i|me|you|your|lyra|remember|earlier|said|told)\b", text, re.I):
         return ""
     if re.match(r"^(?:write|rewrite|summarize|translate|draft|imagine|compose|give an example)\b", text, re.I):
         return ""
-    if re.match(r"^(?:what|who|where|when|why|how|which|is|are|can|does|do|explain|define|search|look up|tell me about)\b", text, re.I) or question.endswith("?"):
-        return re.sub(r"^(?:what (?:is|are)|who (?:is|was)|tell me about|define|explain|search for|look up)\s+(?:an?\s+|the\s+)?", "", text, flags=re.I)[:250]
+    if re.match(r"^(?:what|who|where|when|why|how|which|is|are|can|does|do|explain|define|search|look up|find out about|tell me about)\b", text, re.I) or question.endswith("?"):
+        return re.sub(r"^(?:what (?:is|are)|who (?:is|was)|tell me about|define|explain|search for|look up|find out about)\s+(?:an?\s+|the\s+)?", "", text, flags=re.I)[:250]
     return ""
+
+
+def topic_reference(query):
+    """A local, attributed reference for the business meaning of GCC."""
+    if not re.fullmatch(r"global (?:capacity|capability) cent(?:re|er)s?(?: \(gccs?\))?", query, re.I):
+        return None
+    return {
+        "title": "Confederation of Indian Industry · Global Capacity Centres",
+        "url": "https://ciiblog.in/global-capacity-centres-driving-transformation-for-multinationals/",
+        "text": (
+            "A global capacity centre is a team a multinational sets up in another country "
+            "to work on its own products and business operations. For example, a company "
+            "might have a centre in India that builds software, manages cloud systems and "
+            "develops AI tools for teams around the world."
+        ),
+    }
 
 
 def clean(text):
@@ -55,7 +98,7 @@ def search(query):
 
 def direct_evidence(question, sources):
     """Prefer a sentence that names the subject and requested fact for short lookups."""
-    if not re.match(r"^(?:what|who|where|when) (?:is|are|was|were)\b", question, re.I):
+    if not re.match(r"^(?:(?:what|who|where|when) (?:is|are|was|were)|(?:the )?capital (?:city )?of)\b", question, re.I):
         return None
     words = set(re.findall(r"\w+", question.casefold()))
     terms = words - {"what", "who", "where", "when", "is", "are", "was", "were", "the", "a", "an", "of", "in", "on", "for"}

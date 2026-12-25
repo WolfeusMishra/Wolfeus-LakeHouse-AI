@@ -130,4 +130,22 @@ jobs:
               result = json.load(response)
           print("Grounded lookup:", result["answer"], flush=True)
           assert "Lisbon" in result["answer"], result
+
+          def ask(history, text):
+              history.append({"role": "user", "content": text})
+              request = Request("http://127.0.0.1:8000/chat", json.dumps({"messages": history, "web": True}).encode(),
+                                {"Content-Type": "application/json"})
+              with urlopen(request, timeout=120) as response:
+                  result = json.load(response)
+              print(text, result["answer"], flush=True)
+              history.append({"role": "assistant", "content": result["answer"]})
+              return result
+
+          india = ask([], "capital of India")
+          assert india["sources"] and "New Delhi" in india["answer"], india
+          conversation = []
+          assert "Which GCC" in ask(conversation, "Find out about GCC")["answer"]
+          for text in ("not that GCC. I mean global capacity centres", "yes", "tell me about the,"):
+              result = ask(conversation, text)
+              assert "multinational" in result["answer"] and result["sources"], result
           PY
