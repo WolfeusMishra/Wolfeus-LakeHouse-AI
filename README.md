@@ -1,5 +1,7 @@
 # Wolfeus LakeHouse AI
 
+**Free to use · Proprietary software.** You may use the app and its authorized releases at no charge. All rights to the original code and project materials are reserved. See the [license](LICENSE).
+
 Lyra (Literally Your Responsive Assistant) was developed by Anurag Mishra [Wolfeus] at Wolfeus LakeHouse.
 
 ## Chat with Lyra
