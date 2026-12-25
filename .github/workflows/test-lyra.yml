@@ -15,7 +15,7 @@ on:
         required: false
   push:
     branches: [main]
-    paths: [.github/workflows/test-lyra.yml, test_lyra.py, chat.py, chat.html, .devcontainer/**]
+    paths: [.github/workflows/test-lyra.yml, test_lyra.py, chat.py, chat.html, retrieval.py, .devcontainer/**]
 
 permissions:
   actions: read
@@ -102,4 +102,11 @@ jobs:
               if question in checks:
                   assert checks[question] in answer, answer
               messages.append({"role": "assistant", "content": answer})
+          query = [{"role": "user", "content": "What is photosynthesis?"}]
+          request = Request("http://127.0.0.1:8000/chat", json.dumps({"messages": query, "web": True}).encode(),
+                            {"Content-Type": "application/json"})
+          with urlopen(request, timeout=120) as response:
+              result = json.load(response)
+          print("Web retrieval:", result, flush=True)
+          assert result["sources"], result["status"]
           PY

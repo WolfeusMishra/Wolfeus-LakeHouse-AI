@@ -31,6 +31,12 @@
   textarea {flex:1;min-width:0;resize:none;border:none;outline:none;font:inherit;padding:6px}
   #send {background:#51419b;color:white}
   footer {text-align:center;padding-bottom:16px}
+  footer label {display:flex;justify-content:center;align-items:center;gap:6px;font-size:14px;color:#55468c}
+  input {accent-color:#51419b}
+  details {font-size:14px;margin:0 0 18px 16px;color:#615884}
+  summary {cursor:pointer}
+  details a {display:block;color:#5644a3;overflow-wrap:anywhere}
+  details div {margin:8px 0;max-width:650px}
   #status {color:#684c93;min-height:1.6em}
 </style>
 <main>
@@ -41,7 +47,10 @@
     <textarea aria-label="Message Lyra" placeholder="Ask Lyra a question…" rows="2" maxlength="2000" required></textarea>
     <button id="send">Send</button>
   </form>
-  <footer><small>Enter to send · Shift + Enter for a new line</small></footer>
+  <footer>
+    <label><input type="checkbox" id="web" checked> Search {{provider}} for factual questions</label>
+    <small>Search sends the current query to {{provider}}. Turn it off for private topics.</small>
+  </footer>
 </main>
 <script>
 const thread = document.querySelector('#thread')
@@ -50,6 +59,7 @@ const form = document.querySelector('form')
 const statusLine = document.querySelector('#status')
 const reset = document.querySelector('#reset')
 const send = document.querySelector('#send')
+const web = document.querySelector('#web')
 const messages = []
 
 function bubble(role, text) {
@@ -82,28 +92,46 @@ form.onsubmit = async event => {
   event.preventDefault()
   const content = field.value.trim()
   if (!content || send.disabled) return
-  send.disabled = reset.disabled = field.disabled = true
+  send.disabled = reset.disabled = field.disabled = web.disabled = true
   field.value = ''
-  statusLine.textContent = 'Lyra is thinking…'
+  statusLine.textContent = web.checked ? 'Checking for relevant sources…' : 'Lyra is thinking…'
   const question = bubble('user', content)
   messages.push({role:'user', content})
   try {
     const response = await fetch('/chat', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(messages.slice(-11))
+      body:JSON.stringify({messages:messages.slice(-11), web:web.checked})
     })
     const result = await response.json()
     if (!response.ok) throw new Error(result.error)
     messages.push({role:'assistant', content:result.answer})
     bubble('assistant', result.answer)
-    statusLine.textContent = ''
+    if (result.sources?.length) {
+      const panel = document.createElement('details')
+      const label = document.createElement('summary')
+      label.textContent = 'Sources searched (' + result.sources.length + ')'
+      panel.append(label)
+      for (const source of result.sources) {
+        const item = document.createElement('div')
+        const link = document.createElement('a')
+        link.textContent = source.title
+        link.href = source.url
+        link.target = '_blank'
+        link.rel = 'noopener noreferrer'
+        item.append(link, document.createTextNode(source.text))
+        panel.append(item)
+      }
+      thread.append(panel)
+      thread.scrollTop = thread.scrollHeight
+    }
+    statusLine.textContent = result.status || ''
   } catch (error) {
     messages.pop()
     question.remove()
     field.value = content
     statusLine.textContent = 'Could not get a reply. ' + error.message
   } finally {
-    send.disabled = reset.disabled = field.disabled = false
+    send.disabled = reset.disabled = field.disabled = web.disabled = false
     field.focus()
   }
 }

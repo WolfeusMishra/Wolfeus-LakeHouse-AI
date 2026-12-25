@@ -4,7 +4,7 @@
 
 [Create a GitHub Codespace](https://github.com/codespaces/new?repo=1510683407) on main. The setup downloads the latest trained Lyra v1 model from Actions and opens the chat on private port 8000. If the tab does not open, select **Ports**, then open **Lyra chat**. Stop the Codespace when finished to limit compute usage.
 
-The chat sends your last five exchanges with each new question. Reloading the page clears the conversation. Lyra can make mistakes outside its issue-summary training. If the artifact has expired, run **Lyra v1** on main and restart the Codespace.
+The chat uses up to five previous exchanges. Factual questions trigger a search before generation. The chat sends the current query to Wikipedia by default, or to Brave Search when the Codespace has a BRAVE_SEARCH_API_KEY secret. Turn off search for private topics. Expand Sources searched to inspect the excerpts. A notice appears if retrieval fails. Reloading the page clears the conversation. Lyra can make mistakes even when results are available. The training report compares eight unseen follow-ups before and after dialogue training. If the artifact has expired, run **Lyra v1** on main and restart the Codespace.
 
 ## Test Lyra on GitHub
 
