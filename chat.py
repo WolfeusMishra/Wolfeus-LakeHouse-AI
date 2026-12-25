@@ -1,5 +1,7 @@
 """Private Lyra chat server for GitHub Codespaces."""
 import json
+import os
+import re
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -9,8 +11,40 @@ import torch
 from lyra import Lyra
 
 PAGE = Path(__file__).with_name("chat.html").read_bytes()
-SYSTEM = "You are Lyra, a helpful assistant. Answer the user's question directly and concisely."
+NAME = "Lyra v1 (Literally Your Responsive Assistant)"
+CREATOR = "Wolfeus Mishra developed Lyra using Hugging Face’s SmolLM2-135M-Instruct as the base model."
+if os.environ.get("CODESPACES") == "true":
+    HOST = "I’m running in GitHub Codespaces. Your browser sends messages to the remote server, where I generate replies."
+elif os.environ.get("GITHUB_ACTIONS") == "true":
+    HOST = "I’m running in GitHub Actions for this test."
+else:
+    HOST = "I’m running on the computer hosting this chat server."
+
+SYSTEM = (
+    f"You are {NAME}. {CREATOR} {HOST} "
+    "Lyra is your name. Address the user by name only if they introduce themselves. "
+    "Answer the user's question directly and concisely."
+)
 MAX_TURNS = 6
+
+
+def identity_reply(question):
+    """Use deployment facts for direct questions about this assistant."""
+    text = question.casefold().strip().rstrip("?!., ")
+    if text == "lyra":
+        return "I’m here. What would you like to ask?"
+    text = re.sub(r"^lyra[, ]+|[, ]+lyra$", "", text)
+    if text in {"who are you", "what is your name", "what's your name", "what does lyra stand for",
+                "what is your full name", "what is lyra", "what is the full form of lyra"}:
+        return f"I’m {NAME}. I can answer questions and help you investigate software issues."
+    if re.fullmatch(r"who (?:(?:created|made|built|developed|designed|trained) (?:you|lyra)|(?:is|was) your (?:creator|developer|designer))", text):
+        return CREATOR
+    if re.fullmatch(r"(?:where (?:are you|is lyra) (?:currently )?running|where are you hosted|"
+                    r"(?:are you|is lyra) (?:currently )?running (?:on|in) "
+                    r"(?:github(?: codespaces?)?|gitspace|codespaces?|my mac|my macbook|locally)"
+                    r"(?: or (?:my mac(?:book)?|github(?: codespaces?)?|gitspace|codespaces?))?)", text):
+        return HOST
+    return None
 
 
 @torch.inference_mode()
@@ -24,6 +58,9 @@ def reply(model, messages):
         content = message.get("content")
         if not isinstance(content, str) or not content.strip() or len(content) > 2000:
             raise ValueError("Messages must contain 1–2,000 characters.")
+    fact = identity_reply(messages[-1]["content"])
+    if fact:
+        return fact
     history = messages[-(2 * MAX_TURNS - 1):]
     tokens = model.tokenizer.apply_chat_template(
         [{"role": "system", "content": SYSTEM}, *history],

@@ -78,18 +78,28 @@ jobs:
           python chat.py output/model &
           server=$!
           trap 'kill "$server"' EXIT
-          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/ | grep -q 'Ask Lyra'
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/ | grep -q 'Literally Your Responsive Assistant'
           python - <<'PY'
           import json
           from urllib.request import Request, urlopen
 
           messages = []
-          for question in ("What is a Python list?", "Give me an example."):
+          checks = {
+              "Lyra?": "I’m here",
+              "Who are you?": "Literally Your Responsive Assistant",
+              "who designed you?": "Wolfeus Mishra",
+              "who was your creator?": "Wolfeus Mishra",
+              "Lyra who developed you?": "Wolfeus Mishra",
+              "are you currently running on gitspace or my mac?": "GitHub Actions",
+          }
+          for question in ("What is a Python list?", "Give me an example.", *checks):
               messages.append({"role": "user", "content": question})
               request = Request("http://127.0.0.1:8000/chat", json.dumps(messages).encode(),
                                 {"Content-Type": "application/json"})
               with urlopen(request, timeout=120) as response:
                   answer = json.load(response)["answer"]
               print(question, answer, flush=True)
+              if question in checks:
+                  assert checks[question] in answer, answer
               messages.append({"role": "assistant", "content": answer})
           PY

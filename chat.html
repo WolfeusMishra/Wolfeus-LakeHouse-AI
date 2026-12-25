@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lyra · Chat</title>
+<title>Lyra · Literally Your Responsive Assistant</title>
 <style>
   * {box-sizing:border-box}
   body {margin:0;background:#f8f8fc;color:#23223b;font:16px/1.55 system-ui,sans-serif}
@@ -11,6 +11,14 @@
   header {padding:20px 0;border-bottom:1px solid #dedee8}
   h1 {font-size:24px;letter-spacing:-1px;margin:0}
   small {color:#696783}
+  header small {display:block;line-height:1.35}
+  h1 span {font-size:13px;letter-spacing:0;color:#696783;font-weight:500}
+  #reset {flex-shrink:0;white-space:nowrap}
+  @media (max-width:430px) {
+    main {padding:0 14px}
+    header {gap:4px}
+    #reset {padding:10px 6px}
+  }
   button {cursor:pointer;font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 16px}
   button:disabled {opacity:.55;cursor:wait}
   #reset {margin-left:auto;background:transparent;color:#5644a3}
@@ -26,7 +34,7 @@
   #status {color:#684c93;min-height:1.6em}
 </style>
 <main>
-  <header><h1>Lyra</h1><small>v1</small><button id="reset">New chat</button></header>
+  <header><div><h1>Lyra <span>v1</span></h1><small>Literally Your Responsive Assistant</small></div><button id="reset">New chat</button></header>
   <section id="thread" role="log" aria-label="Conversation"></section>
   <div id="status" role="status"></div>
   <form>
