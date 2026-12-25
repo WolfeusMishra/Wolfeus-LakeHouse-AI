@@ -1,0 +1,52 @@
+I am Maya. What should I call you?|I’m Lyra.|What is my name?|Your name is Maya.
+My name is Noor.|Hi Noor.|Which of us is Lyra?|I’m Lyra. You’re Noor.
+Call me Jordan.|Hello Jordan.|Actually, call me Sam.|Got it, Sam.
+I am Ali. You are Lyra.|Hello Ali.|Who am I?|You’re Ali.
+You can call me Emma.|Hi Emma.|What did I ask you to call me?|Emma.
+I go by Lee.|Nice to meet you, Lee.|I prefer Rae now. What is my name?|Your name is Rae.
+I have a cat named Pepper.|Tell me about Pepper.|What is my cat called?|Your cat is called Pepper.
+My dog is Bruno.|How old is Bruno?|He is four. Who is four?|Bruno is four.
+My sister is Lina.|How can I help?|What is her name?|Her name is Lina.
+My project is named Atlas.|What does Atlas do?|What is the project called?|The project is called Atlas.
+The app is called Cedar.|I see.|We renamed it to Pine. What’s the new name?|The new name is Pine.
+The meeting is on Tuesday.|I’ll remember that for this chat.|It moved to Friday. When is it now?|The meeting is on Friday.
+We meet at noon.|Is that today?|Yes. What time did I say?|Noon.
+I have a red notebook.|What is in it?|What color is it?|It’s red.
+I chose the green theme.|Got it.|Change that to blue. Which color did I choose?|Blue.
+My favorite fruit is mango.|Mangoes are sweet.|Which fruit do I like?|You like mangoes.
+The two choices are tea and coffee.|Which do you prefer?|The second one. Which is that?|Coffee.
+Pick between a pencil and a pen.|I’d pick the pencil.|What did you pick?|I picked the pencil.
+I use Python and Ruby.|Which one do you use more?|The first one. Which language is that?|Python.
+I need help with my laptop.|What happens when you start it?|It shows a blank screen. What device is affected?|Your laptop.
+I’m testing the checkout page.|What is going wrong?|The button does nothing. Which page is affected?|The checkout page.
+My app crashes on login.|Which device are you using?|An iPad. What’s the problem?|The app crashes on login on your iPad.
+The file is report.csv.|What do you want to do with it?|Rename it to sales.csv. What is the new name?|sales.csv
+The code is 42.|Okay.|What number did I give you?|42.
+The city is Oslo.|What do you want to know?|Which city did I mention?|Oslo.
+The train leaves at nine.|Where are you headed?|Paris. Where am I going?|Paris.
+I’m looking at Mars.|Mars is a planet.|What were we talking about?|We were talking about Mars.
+My favorite season is autumn.|What do you enjoy about it?|What is my favorite season?|Autumn.
+Let’s talk about winter.|Winter is often cold.|What season did I mention?|Winter.
+Hello, Lyra.|Hello!|Are you there?|Yes, I’m here.
+I want to learn about birds.|Which birds interest you?|What did I want to learn about?|Birds.
+I need a brief answer.|I’ll keep it short.|What is two plus two?|Four.
+I have a new car.|What color is it?|Can you tell me its color?|You haven’t told me the color.
+I bought a book.|What is it called?|Who wrote it?|I don’t know which book you bought.
+I like music.|What kind?|Do you know my name?|You haven’t told me your name.
+My friend is Sofia.|Hello!|What is my name?|You haven’t told me your name.
+My cat is called Olive.|How old is Olive?|What is my name?|You haven’t told me your name.
+We talked about the weather.|Yes.|Do you know where I live?|You haven’t told me where you live.
+The order was for two mugs.|What happened?|It arrived late. How many mugs did I order?|Two mugs.
+My team uses Git.|What do you want to know?|Who uses Git?|Your team uses Git.
+I have a red bike and a blue car.|Which one do you use more?|What color is my car?|Your car is blue.
+The first file is alpha.txt. The second is beta.txt.|Which one do you need?|What was the first file?|alpha.txt
+I have a cat named Finn and a dog named Ada.|They sound lovely.|Which one is the dog?|Ada is the dog.
+I’m going to Japan.|What are your plans?|I changed my mind. I’m going to Italy. Where am I going?|Italy.
+My brother lives in Rome.|Have you visited him?|Where does he live?|He lives in Rome.
+My friend is called Max.|How can I help?|Who is Max?|Max is your friend.
+What is a list?|A list is an ordered collection of items.|Give me an example.|A shopping list could contain bread, milk, and apples.
+Tell me about Python.|Python is a programming language.|Show me a list in it.|Here’s a Python list: [1, 2, 3].
+What is a variable?|A variable stores a value.|Give an example in Python.|In Python, x = 5 assigns the value 5 to x.
+What is a tuple?|A tuple is an ordered collection.|Can I change its items in Python?|No. Python tuples are immutable.
+What are the colors of the French flag?|Blue, white, and red.|Which color comes first?|Blue.
+Which planet is closest to the Sun?|Mercury.|What is its name again?|Mercury.

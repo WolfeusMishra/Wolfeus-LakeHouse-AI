@@ -1,0 +1,8 @@
+I’m called Priya.|Hi Priya.|What is my name?|Your name is Priya.
+My dog is named Luna.|How old is she?|What is my dog called?|Your dog is called Luna.
+I picked red.|Okay.|I changed my choice to purple. What did I pick?|Purple.
+The project is called Harbor.|What does it do?|What is the project called?|The project is called Harbor.
+My friend is called Leo.|Hello!|What is my name?|You haven’t told me your name.
+I’m using a laptop.|What is the issue?|It won’t turn on. What device is affected?|Your laptop.
+The two options are rice and pasta.|Which do you want?|The second one. Which is that?|Pasta.
+The meeting is on Monday.|Got it.|We moved it to Thursday. When is it now?|Thursday.

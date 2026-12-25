@@ -8,6 +8,7 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from lyra import BASE, Lyra, prompt
+from chat import SYSTEM, generate
 
 
 def read_examples(split):
@@ -20,6 +21,10 @@ def encode(tokenizer, row):
     prefix = tokenizer.encode(prompt(tokenizer, issue), add_special_tokens=False)
     answer = tokenizer.encode(f"Summary: {summary}\nNext step: {step}",
                               add_special_tokens=False)
+    return labeled_tokens(tokenizer, prefix, answer)
+
+
+def labeled_tokens(tokenizer, prefix, answer):
     tokens = prefix + answer + [tokenizer.eos_token_id]
     inputs = torch.tensor([tokens])
     labels = inputs.clone()
@@ -44,6 +49,38 @@ def evaluate(assistant, examples):
         "formatted": sum(item["format_ok"] for item in results),
         "examples": results,
     }
+
+
+def conversations(split):
+    with open(f"data/context-{split}.txt", encoding="utf-8") as source:
+        for line in source:
+            first, reply, followup, expected = line.strip().split("|")
+            history = [
+                {"role": "user", "content": first},
+                {"role": "assistant", "content": reply},
+                {"role": "user", "content": followup},
+            ]
+            yield history, expected
+
+
+def encode_chat(tokenizer, history, expected):
+    prefix = tokenizer.apply_chat_template(
+        [{"role": "system", "content": SYSTEM}, *history], add_generation_prompt=True
+    )
+    answer = tokenizer.encode(expected, add_special_tokens=False)
+    return labeled_tokens(tokenizer, prefix, answer)
+
+
+@torch.inference_mode()
+def evaluate_chat(assistant, cases):
+    assistant.model.eval()
+    results = []
+    for history, expected in cases:
+        actual = generate(assistant, history)
+        loss = assistant.model(**encode_chat(assistant.tokenizer, history, expected)).loss.item()
+        results.append({"history": history, "expected": expected, "actual": actual, "loss": loss})
+        print(f"Context check: {history[-1]['content']} | {actual}", flush=True)
+    return {"mean_loss": sum(item["loss"] for item in results) / len(results), "examples": results}
 
 
 def main():
@@ -75,6 +112,23 @@ def main():
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
         print(f"Finished epoch {epoch + 1}", flush=True)
+    cases = list(conversations("eval"))
+    dialogue = list(conversations("train"))
+    assistant = Lyra.from_components(model, tokenizer)
+    before = evaluate_chat(assistant, cases)
+    model.train()
+    for epoch in range(2):
+        rng.shuffle(dialogue)
+        for history, expected in dialogue:
+            optimizer.zero_grad(set_to_none=True)
+            loss = model(**encode_chat(tokenizer, history, expected)).loss
+            if not torch.isfinite(loss):
+                raise ValueError("Non-finite dialogue loss")
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            optimizer.step()
+        print(f"Finished dialogue epoch {epoch + 1}", flush=True)
+    del assistant
     revision = model.config._commit_hash
     model.save_pretrained(model_path)
     tokenizer.save_pretrained(model_path)
@@ -83,6 +137,8 @@ def main():
     trained = evaluate(lyra, held_out)
     report = {"base": BASE, "revision": revision, "training_examples": len(examples),
               "baseline": baseline, "lyra": trained}
+    after = evaluate_chat(lyra, cases)
+    report["context"] = {"before": before, "after": after, "training_examples": len(dialogue)}
     issue = os.environ.get("ISSUE", "").strip()
     if issue:
         report["custom_response"] = lyra.summarize(issue)
@@ -93,6 +149,10 @@ def main():
 | --- | ---: | ---: |
 | Base | {baseline['mean_loss']:.3f} | {baseline['formatted']}/{len(held_out)} |
 | Lyra | {trained['mean_loss']:.3f} | {trained['formatted']}/{len(held_out)} |
+
+## Follow-up questions
+
+Mean loss on {len(cases)} unseen conversations changed from {before['mean_loss']:.3f} to {after['mean_loss']:.3f} after dialogue training.
 
 Lower loss indicates a better fit to the reference answers. Review the generated text in evaluation.json for accuracy.
 """

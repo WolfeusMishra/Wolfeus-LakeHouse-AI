@@ -62,6 +62,11 @@ def reply(model, messages):
     if fact:
         return fact
     history = messages[-(2 * MAX_TURNS - 1):]
+    return generate(model, history)
+
+
+@torch.inference_mode()
+def generate(model, history):
     tokens = model.tokenizer.apply_chat_template(
         [{"role": "system", "content": SYSTEM}, *history],
         add_generation_prompt=True, return_tensors="pt"
