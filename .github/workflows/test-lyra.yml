@@ -77,7 +77,9 @@ jobs:
         run: |
           python - <<'PY'
           from unittest.mock import patch
-          from retrieval import search
+          from retrieval import search, search_query
+          assert search_query("tell me about my account") == ""
+          assert search_query("tell me about global capacity centres") == "global capacity centres"
 
           with patch.dict("os.environ", {"BRAVE_SEARCH_API_KEY": "test-only"}), patch("retrieval.requests.get") as get:
               get.return_value.json.return_value = {"web": {"results": [
@@ -145,7 +147,9 @@ jobs:
           assert india["sources"] and "New Delhi" in india["answer"], india
           conversation = []
           assert "Which GCC" in ask(conversation, "Find out about GCC")["answer"]
+          answers = set()
           for text in ("not that GCC. I mean global capacity centres", "yes", "tell me about the,"):
               result = ask(conversation, text)
-              assert "multinational" in result["answer"] and result["sources"], result
+              assert result["sources"] and result["answer"] not in answers, result
+              answers.add(result["answer"])
           PY

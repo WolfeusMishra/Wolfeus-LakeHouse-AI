@@ -34,16 +34,18 @@ def resolve_topic(history):
 
 def search_query(question):
     text = question.strip().rstrip("?.!")
-    if re.match(r"^(?:the )?capital (?:of|city of)\s+\w", text, re.I):
-        return text[:250]
     if re.match(r"^(?:hi|hello|hey|thanks|thank you|goodbye|ok|okay|yes|no)[.! ]*$", text, re.I):
-        return ""
-    if re.search(r"\b(?:my|mine|our|we|i|me|you|your|lyra|remember|earlier|said|told)\b", text, re.I):
         return ""
     if re.match(r"^(?:write|rewrite|summarize|translate|draft|imagine|compose|give an example)\b", text, re.I):
         return ""
-    if re.match(r"^(?:what|who|where|when|why|how|which|is|are|can|does|do|explain|define|search|look up|find out about|tell me about)\b", text, re.I) or question.endswith("?"):
-        return re.sub(r"^(?:what (?:is|are)|who (?:is|was)|tell me about|define|explain|search for|look up|find out about)\s+(?:an?\s+|the\s+)?", "", text, flags=re.I)[:250]
+    if re.match(r"^(?:what|who|where|when|why|how|which|is|are|can|does|do|explain|define|search|look up|find out about|tell me about|(?:the )?capital (?:city )?of)\b", text, re.I) or question.endswith("?"):
+        topic = re.sub(
+            r"^(?:what (?:is|are)|who (?:is|was)|tell me about|define|explain|search for|look up|find out about)\s+(?:an?\s+|the\s+)?",
+            "", text, flags=re.I,
+        )
+        if re.search(r"\b(?:my|mine|our|we|i|me|you|your|lyra|remember|earlier|said|told)\b", topic, re.I):
+            return ""
+        return topic[:250]
     return ""
 
 

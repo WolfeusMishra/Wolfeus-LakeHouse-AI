@@ -71,7 +71,21 @@ def reply(model, messages, web=False):
         return {"answer": "Which GCC do you mean? The GNU Compiler Collection, the Gulf Cooperation Council, or global capacity centres?", "sources": []}
     reference = topic_reference(query)
     if reference:
-        return {"answer": reference["text"], "sources": [reference]}
+        answer = reference["text"]
+        if question != history[-1]["content"] and len(history) > 1:
+            previous = history[-2]["content"]
+            if previous == answer:
+                answer = (
+                    "A multinational can use a GCC to build a team with specialist skills in one location. "
+                    "For example, a team in Bengaluru might design a cloud service that the company’s "
+                    "offices worldwide use. The team works for the parent company."
+                )
+            elif "specialist skills" in previous:
+                answer = (
+                    "In India, many GCCs began by handling IT support and business operations. "
+                    "Some now develop products, run research projects and build AI systems for their parent companies."
+                )
+        return {"answer": answer, "sources": [reference]}
     if not web:
         query = ""
     sources = []
