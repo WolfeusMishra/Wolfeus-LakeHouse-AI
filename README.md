@@ -1,6 +1,6 @@
 # Wolfeus LakeHouse AI
 
-Lyra (Literally Your Responsive Assistant) was developed by Anurag Mishra aka Wolfeus at Wolfeus LakeHouse.
+Lyra (Literally Your Responsive Assistant) was developed by Anurag Mishra [Wolfeus] at Wolfeus LakeHouse.
 
 ## Chat with Lyra
 
