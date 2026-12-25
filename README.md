@@ -1,10 +1,16 @@
 # Wolfeus LakeHouse AI
 
+Lyra (Literally Your Responsive Assistant) was developed by Anurag Mishra aka Wolfeus at Wolfeus LakeHouse.
+
 ## Chat with Lyra
 
 [Create a GitHub Codespace](https://github.com/codespaces/new?repo=1510683407) on main. The setup downloads the latest trained Lyra v1 model from Actions and opens the chat on private port 8000. If the tab does not open, select **Ports**, then open **Lyra chat**. Stop the Codespace when finished to limit compute usage.
 
 The chat uses up to five previous exchanges. Factual questions trigger a search before generation. The chat sends the current query to Wikipedia by default, or to Brave Search when the Codespace has a BRAVE_SEARCH_API_KEY secret. Turn off search for private topics. Expand Sources searched to inspect the excerpts. A notice appears if retrieval fails. Reloading the page clears the conversation. Lyra can make mistakes even when results are available. The training report compares eight unseen follow-ups before and after dialogue training. If the artifact has expired, run **Lyra v1** on main and restart the Codespace.
+
+## Brave Search
+
+Create a [Brave Search API key](https://api-dashboard.search.brave.com/documentation/quickstart). In [Codespaces secrets](https://github.com/settings/codespaces), add it as BRAVE_SEARCH_API_KEY and grant access to Wolfeus-LakeHouse-AI. Stop and restart the Codespace. The chat footer should show **Use Brave Search for factual questions**. Each search sends the current query to Brave and retrieves up to three web snippets.
 
 ## Test Lyra on GitHub
 

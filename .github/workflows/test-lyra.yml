@@ -75,10 +75,24 @@ jobs:
         env:
           OMP_NUM_THREADS: '2'
         run: |
+          python - <<'PY'
+          from unittest.mock import patch
+          from retrieval import search
+
+          with patch.dict("os.environ", {"BRAVE_SEARCH_API_KEY": "test-only"}), patch("retrieval.requests.get") as get:
+              get.return_value.json.return_value = {"web": {"results": [
+                  {"title": "Example", "url": "https://example.org", "description": "A test excerpt."},
+                  {"title": "Invalid", "url": "javascript:void(0)", "description": "Invalid link."}
+              ]}}
+              assert search("example") == [{"title": "Example", "url": "https://example.org", "text": "A test excerpt."}]
+              assert get.call_args.args[0] == "https://api.search.brave.com/res/v1/web/search"
+              assert get.call_args.kwargs["headers"]["X-Subscription-Token"] == "test-only"
+              assert get.call_args.kwargs["params"]["q"] == "example"
+          PY
           python chat.py output/model &
           server=$!
           trap 'kill "$server"' EXIT
-          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/ | grep -q 'Literally Your Responsive Assistant'
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/ | grep -q 'Wolfeus LakeHouse'
           python - <<'PY'
           import json
           from urllib.request import Request, urlopen
@@ -87,9 +101,9 @@ jobs:
           checks = {
               "Lyra?": "I’m here",
               "Who are you?": "Literally Your Responsive Assistant",
-              "who designed you?": "Wolfeus Mishra",
-              "who was your creator?": "Wolfeus Mishra",
-              "Lyra who developed you?": "Wolfeus Mishra",
+              "who designed you?": "Anurag Mishra aka Wolfeus",
+              "who was your creator?": "Anurag Mishra aka Wolfeus",
+              "Lyra who developed you?": "Anurag Mishra aka Wolfeus",
               "are you currently running on gitspace or my mac?": "GitHub Actions",
           }
           for question in ("What is a Python list?", "Give me an example.", *checks):

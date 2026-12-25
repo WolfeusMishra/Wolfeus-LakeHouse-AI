@@ -14,7 +14,7 @@ from retrieval import direct_evidence, search, search_query
 
 PAGE = Path(__file__).with_name("chat.html").read_bytes()
 NAME = "Lyra v1 (Literally Your Responsive Assistant)"
-CREATOR = "Wolfeus Mishra developed Lyra using Hugging Face’s SmolLM2-135M-Instruct as the base model."
+CREATOR = "Anurag Mishra aka Wolfeus developed me at Wolfeus LakeHouse using Hugging Face’s SmolLM2-135M-Instruct as the base model."
 if os.environ.get("CODESPACES") == "true":
     HOST = "I’m running in GitHub Codespaces. Your browser sends messages to the remote server, where I generate replies."
 elif os.environ.get("GITHUB_ACTIONS") == "true":
@@ -39,7 +39,8 @@ def identity_reply(question):
     if text in {"who are you", "what is your name", "what's your name", "what does lyra stand for",
                 "what is your full name", "what is lyra", "what is the full form of lyra"}:
         return f"I’m {NAME}. I can answer questions and help you investigate software issues."
-    if re.fullmatch(r"who (?:(?:created|made|built|developed|designed|trained) (?:you|lyra)|(?:is|was) your (?:creator|developer|designer))", text):
+    text = re.sub(r"^who (?:is|was) the (?:creator|developer) of (?:lyra|you)$", "who created you", text)
+    if re.fullmatch(r"who (?:(?:created|made|built|developed|designed|trained) (?:you|lyra)|(?:is|was) your (?:creator|developer|designer)|(?:is|was) behind lyra)", text):
         return CREATOR
     if re.fullmatch(r"(?:where (?:are you|is lyra) (?:currently )?running|where are you hosted|"
                     r"(?:are you|is lyra) (?:currently )?running (?:on|in) "
