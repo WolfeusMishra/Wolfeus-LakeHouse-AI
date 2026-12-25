@@ -77,7 +77,9 @@ jobs:
         run: |
           python - <<'PY'
           from unittest.mock import patch
-          from retrieval import search, search_query
+          from retrieval import direct_evidence, search, search_query
+          sample = [{"text": "This is a list of former capital cities in India. The capital of India is New Delhi."}]
+          assert "New Delhi" in direct_evidence("capital of India", sample)
           assert search_query("tell me about my account") == ""
           assert search_query("tell me about global capacity centres") == "global capacity centres"
 

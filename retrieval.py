@@ -106,11 +106,19 @@ def direct_evidence(question, sources):
     terms = words - {"what", "who", "where", "when", "is", "are", "was", "were", "the", "a", "an", "of", "in", "on", "for"}
     if not terms or len(terms) > 6:
         return None
+    candidates = []
     for source in sources:
         for sentence in re.split(r"(?<=[.!?])\s+", source["text"]):
             if not sentence.endswith((".", "!", "?")):
                 continue
             words = set(re.findall(r"\w+", sentence.casefold()))
             if terms <= words and len(words - terms) >= 3:
+                candidates.append(sentence)
+    if "capital" in terms:
+        for sentence in candidates:
+            if re.search(r"\bcapital(?: city)? (?:of|is)\b", sentence, re.I):
                 return sentence
-    return None
+        for sentence in candidates:
+            if re.search(r"\bcapital city [A-Z]", sentence):
+                return sentence
+    return candidates[0] if candidates else None
