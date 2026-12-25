@@ -1,5 +1,11 @@
 # Wolfeus LakeHouse AI
 
+## Chat with Lyra
+
+[Create a GitHub Codespace](https://github.com/codespaces/new?repo=1510683407) on main. The setup downloads the latest trained Lyra v1 model from Actions and opens the chat on private port 8000. If the tab does not open, select **Ports**, then open **Lyra chat**. Stop the Codespace when finished to limit compute usage.
+
+The chat sends your last five exchanges with each new question. Reloading the page clears the conversation. Lyra can make mistakes outside its issue-summary training. If the artifact has expired, run **Lyra v1** on main and restart the Codespace.
+
 ## Test Lyra on GitHub
 
 1. Open [Test Lyra](../../actions/workflows/test-lyra.yml) and select **Run workflow** on main.

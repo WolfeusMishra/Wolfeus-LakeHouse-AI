@@ -1,0 +1,18 @@
+{
+  "name": "Lyra v1",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.11-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "forwardPorts": [
+    8000
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "Lyra chat",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postCreateCommand": "python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu && python -m pip install .",
+  "postStartCommand": "bash .devcontainer/start.sh"
+}

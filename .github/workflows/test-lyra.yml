@@ -15,7 +15,7 @@ on:
         required: false
   push:
     branches: [main]
-    paths: [.github/workflows/test-lyra.yml, test_lyra.py]
+    paths: [.github/workflows/test-lyra.yml, test_lyra.py, chat.py, chat.html, .devcontainer/**]
 
 permissions:
   actions: read
@@ -70,3 +70,26 @@ jobs:
           TRAINING_RUN: ${{ steps.model.outputs.run_id }}
           OMP_NUM_THREADS: '2'
         run: python test_lyra.py
+      - name: Check chat with the trained model
+        if: github.event_name == 'push'
+        env:
+          OMP_NUM_THREADS: '2'
+        run: |
+          python chat.py output/model &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/ | grep -q 'Ask Lyra'
+          python - <<'PY'
+          import json
+          from urllib.request import Request, urlopen
+
+          messages = []
+          for question in ("What is a Python list?", "Give me an example."):
+              messages.append({"role": "user", "content": question})
+              request = Request("http://127.0.0.1:8000/chat", json.dumps(messages).encode(),
+                                {"Content-Type": "application/json"})
+              with urlopen(request, timeout=120) as response:
+                  answer = json.load(response)["answer"]
+              print(question, answer, flush=True)
+              messages.append({"role": "assistant", "content": answer})
+          PY
