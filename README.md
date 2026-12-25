@@ -1,5 +1,13 @@
 # Wolfeus LakeHouse AI
 
+## Test Lyra on GitHub
+
+1. Open [Test Lyra](../../actions/workflows/test-lyra.yml) and select **Run workflow** on main.
+2. Enter a software issue and start the run. Leave the training run ID blank to use the latest successful run on main.
+3. Open the completed run’s **Summary** to see your issue, Lyra’s response and the training run that supplied the model.
+
+Each test uses a GitHub-hosted runner and the saved model. If the weights have expired, run [Lyra v1](../../actions/workflows/lyra.yml) on main to refresh them.
+
 ## Lyra v1
 
 Lyra summarizes a software issue and suggests one next step. The [GitHub Actions workflow](../../actions/workflows/lyra.yml) trains on 30 synthetic examples and compares the result with [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) on six separate issues. The base model uses Apache 2.0. Lyra changes its weights through three epochs of supervised fine-tuning.
