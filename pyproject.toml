@@ -3,13 +3,13 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "wolfeus-jarvis"
+name = "wolfeus-lyra"
 version = "1.0.0"
 requires-python = ">=3.10"
 dependencies = ["torch>=2.6,<3", "transformers==4.51.3"]
 
 [project.scripts]
-jarvis = "jarvis:main"
+lyra = "lyra:main"
 
 [tool.setuptools]
-py-modules = ["jarvis"]
+py-modules = ["lyra"]

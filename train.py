@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from jarvis import BASE, Jarvis, prompt
+from lyra import BASE, Lyra, prompt
 
 
 def read_examples(split):
@@ -59,11 +59,10 @@ def main():
     held_out = read_examples("eval")
     if {row[0] for row in examples} & {row[0] for row in held_out}:
         raise ValueError("Training and evaluation issues overlap")
-    model.save_pretrained("baseline")
-    del model
-    tokenizer.save_pretrained("baseline")
-    baseline = evaluate(Jarvis("baseline"), held_out)
-    model = AutoModelForCausalLM.from_pretrained("baseline").train()
+    assistant = Lyra.from_components(model, tokenizer)
+    baseline = evaluate(assistant, held_out)
+    del assistant
+    model.train()
     optimizer = torch.optim.AdamW(model.parameters(), lr=2e-5)
     for epoch in range(3):
         rng.shuffle(examples)
@@ -76,27 +75,29 @@ def main():
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
         print(f"Finished epoch {epoch + 1}", flush=True)
+    revision = model.config._commit_hash
     model.save_pretrained(model_path)
     tokenizer.save_pretrained(model_path)
     del optimizer, model
-    jarvis = Jarvis(model_path)
-    trained = evaluate(jarvis, held_out)
-    report = {"base": BASE, "training_examples": len(examples),
-              "baseline": baseline, "jarvis": trained}
+    lyra = Lyra(model_path)
+    trained = evaluate(lyra, held_out)
+    report = {"base": BASE, "revision": revision, "training_examples": len(examples),
+              "baseline": baseline, "lyra": trained}
     issue = os.environ.get("ISSUE", "").strip()
     if issue:
-        report["custom_response"] = jarvis.summarize(issue)
+        report["custom_response"] = lyra.summarize(issue)
     (output / "evaluation.json").write_text(json.dumps(report, indent=2, allow_nan=False))
-    summary = f"""## Jarvis v1
+    summary = f"""## Lyra v1
 
 | Model | Mean held-out loss | Correct format |
 | --- | ---: | ---: |
 | Base | {baseline['mean_loss']:.3f} | {baseline['formatted']}/{len(held_out)} |
-| Jarvis | {trained['mean_loss']:.3f} | {trained['formatted']}/{len(held_out)} |
+| Lyra | {trained['mean_loss']:.3f} | {trained['formatted']}/{len(held_out)} |
 
 Lower loss indicates a better fit to the reference answers. Review the generated text in evaluation.json for accuracy.
 """
     print(summary)
+    print(json.dumps({"baseline": baseline, "lyra": trained}, ensure_ascii=False))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as target:
             target.write(summary)

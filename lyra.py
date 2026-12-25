@@ -12,7 +12,7 @@ def prompt(tokenizer, issue):
         raise ValueError("Issue text is required")
     messages = [
         {"role": "system", "content": (
-            "You are Jarvis. Summarize the issue and suggest one concrete next step. "
+            "You are Lyra. Summarize the issue and suggest one concrete next step. "
             "Use exactly two lines: Summary: ... and Next step: ..."
         )},
         {"role": "user", "content": issue.strip()},
@@ -20,13 +20,20 @@ def prompt(tokenizer, issue):
     return tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
 
 
-class Jarvis:
+class Lyra:
     def __init__(self, model_dir):
         path = Path(model_dir)
         if not path.is_dir():
             raise FileNotFoundError(path)
         self.tokenizer = AutoTokenizer.from_pretrained(path, local_files_only=True)
         self.model = AutoModelForCausalLM.from_pretrained(path, local_files_only=True).eval()
+
+    @classmethod
+    def from_components(cls, model, tokenizer):
+        instance = cls.__new__(cls)
+        instance.model = model.eval()
+        instance.tokenizer = tokenizer
+        return instance
 
     @torch.inference_mode()
     def summarize(self, issue):
@@ -45,4 +52,8 @@ def main():
     parser.add_argument("model_dir")
     parser.add_argument("issue")
     args = parser.parse_args()
-    print(Jarvis(args.model_dir).summarize(args.issue))
+    print(Lyra(args.model_dir).summarize(args.issue))
+
+
+if __name__ == "__main__":
+    main()

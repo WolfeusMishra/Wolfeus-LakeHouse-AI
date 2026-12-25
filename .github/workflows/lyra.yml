@@ -1,7 +1,8 @@
-name: Jarvis v1
+name: Lyra v1
 on:
   push:
     branches: [main]
+    paths: [lyra.py, train.py, pyproject.toml, data/**, .github/workflows/lyra.yml]
   workflow_dispatch:
     inputs:
       issue:
@@ -11,7 +12,7 @@ on:
 permissions:
   contents: read
 jobs:
-  jarvis:
+  lyra:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -29,9 +30,16 @@ jobs:
           OMP_NUM_THREADS: '2'
           MKL_NUM_THREADS: '2'
         run: python train.py
+      - name: Verify installed CLI against saved model
+        run: |
+          cd "$RUNNER_TEMP"
+          lyra "$GITHUB_WORKSPACE/output/model" "The dashboard freezes when a report has no rows." > response.txt
+          test -n "$(cat response.txt)"
+          cat response.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: jarvis-v1-${{ github.sha }}
+          name: lyra-v1-${{ github.sha }}
           path: output/
+          compression-level: 0
           if-no-files-found: error
           retention-days: 14
