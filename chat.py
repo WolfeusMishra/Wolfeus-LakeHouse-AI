@@ -10,7 +10,7 @@ import requests
 import torch
 
 from lyra import Lyra
-from retrieval import search, search_query
+from retrieval import direct_evidence, search, search_query
 
 PAGE = Path(__file__).with_name("chat.html").read_bytes()
 NAME = "Lyra v1 (Literally Your Responsive Assistant)"
@@ -74,7 +74,9 @@ def reply(model, messages, web=False):
                 status = "No search results. Answering from the model."
         except (requests.RequestException, ValueError, KeyError, TypeError):
             status = "Search unavailable. Answering from the model."
-    answer = generate(model, history, sources)
+    answer = direct_evidence(history[-1]["content"], sources)
+    if not answer:
+        answer = generate(model, history, sources)
     return {"answer": answer, "sources": sources, "status": status}
 
 

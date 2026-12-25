@@ -51,3 +51,21 @@ def search(query):
     return [{"title": page["title"], "url": "https://en.wikipedia.org/wiki/" + quote(page["title"].replace(" ", "_")),
              "text": clean(page["extract"])}
             for page in sorted(pages, key=lambda item: item.get("index", 0)) if page.get("extract")][:3]
+
+
+def direct_evidence(question, sources):
+    """Prefer a sentence that names the subject and requested fact for short lookups."""
+    if not re.match(r"^(?:what|who|where|when) (?:is|are|was|were)\b", question, re.I):
+        return None
+    words = set(re.findall(r"\w+", question.casefold()))
+    terms = words - {"what", "who", "where", "when", "is", "are", "was", "were", "the", "a", "an", "of", "in", "on", "for"}
+    if not terms or len(terms) > 6:
+        return None
+    for source in sources:
+        for sentence in re.split(r"(?<=[.!?])\s+", source["text"]):
+            if not sentence.endswith((".", "!", "?")):
+                continue
+            words = set(re.findall(r"\w+", sentence.casefold()))
+            if terms <= words and len(words - terms) >= 3:
+                return sentence
+    return None

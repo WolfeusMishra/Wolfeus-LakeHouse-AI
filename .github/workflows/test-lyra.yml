@@ -109,4 +109,11 @@ jobs:
               result = json.load(response)
           print("Web retrieval:", result, flush=True)
           assert result["sources"], result["status"]
+          query[0]["content"] = "What is the capital of Portugal?"
+          request = Request("http://127.0.0.1:8000/chat", json.dumps({"messages": query, "web": True}).encode(),
+                            {"Content-Type": "application/json"})
+          with urlopen(request, timeout=120) as response:
+              result = json.load(response)
+          print("Grounded lookup:", result["answer"], flush=True)
+          assert "Lisbon" in result["answer"], result
           PY
