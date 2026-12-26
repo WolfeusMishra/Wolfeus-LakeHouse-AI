@@ -38,17 +38,29 @@
   summary {cursor:pointer}
   details a {display:block;color:#5644a3;overflow-wrap:anywhere}
   details div {margin:8px 0;max-width:650px}
+  [hidden] {display:none !important}
+  #startup {flex:1;display:grid;align-content:center;justify-items:center;gap:18px;color:#51419b}
+  .ring {width:64px;height:64px;border:5px solid #e4dff7;border-top-color:#51419b;
+    border-radius:50%;animation:spin .85s linear infinite}
+  @keyframes spin {to {transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce) {.ring {animation:none}}
+  #retry {background:#51419b;color:white}
   #status {color:#684c93;min-height:1.6em}
 </style>
 <main>
-  <header><div><div class="brand">Wolfeus LakeHouse</div><h1>Lyra <span>v1</span></h1><small>Literally Your Responsive Assistant</small></div><button id="reset">New chat</button></header>
-  <section id="thread" role="log" aria-label="Conversation"></section>
+  <header><div><div class="brand">Wolfeus LakeHouse</div><h1>Lyra <span>v1</span></h1><small>Literally Your Responsive Assistant</small></div><button id="reset" hidden>New chat</button></header>
+  <section id="startup">
+    <div class="ring" aria-hidden="true"></div>
+    <div id="loading" role="status">Loading Lyra…</div>
+    <button id="retry" hidden>Try again</button>
+  </section>
+  <section hidden id="thread" role="log" aria-label="Conversation"></section>
   <div id="status" role="status"></div>
-  <form>
+  <form hidden>
     <textarea aria-label="Message Lyra" placeholder="Ask Lyra a question…" rows="2" maxlength="2000" required></textarea>
     <button id="send">Send</button>
   </form>
-  <footer>
+  <footer hidden>
     <label><input type="checkbox" id="web" checked> Use {{provider}} for factual questions</label>
     <small>Search sends the current query to {{provider}}. Turn it off for private topics.</small>
   </footer>
@@ -82,7 +94,32 @@ function clearChat() {
 }
 
 reset.onclick = clearChat
-clearChat()
+const startup = document.querySelector('#startup')
+const retry = document.querySelector('#retry')
+async function waitForModel() {
+  const deadline = Date.now() + 120000
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch('/ready', {cache:'no-store', signal:AbortSignal.timeout(5000)})
+      const state = await response.json()
+      if (response.ok && state.ready === true) {
+        startup.hidden = true
+        thread.hidden = reset.hidden = form.hidden = document.querySelector('footer').hidden = false
+        clearChat()
+        return
+      }
+      if (state.failed) break
+    } catch {
+      // A restarting server can briefly be unreachable.
+    }
+    await new Promise(resolve => setTimeout(resolve, 750))
+  }
+  startup.querySelector('.ring').hidden = true
+  document.querySelector('#loading').textContent = 'Lyra couldn’t start. Please try again.'
+  retry.hidden = false
+}
+retry.onclick = () => location.reload()
+waitForModel()
 field.onkeydown = event => {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
     event.preventDefault()
@@ -92,7 +129,7 @@ field.onkeydown = event => {
 form.onsubmit = async event => {
   event.preventDefault()
   const content = field.value.trim()
-  if (!content || send.disabled) return
+  if (!content || form.hidden || send.disabled) return
   send.disabled = reset.disabled = field.disabled = web.disabled = true
   field.value = ''
   statusLine.textContent = web.checked ? 'Checking for relevant sources…' : 'Lyra is thinking…'

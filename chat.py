@@ -3,6 +3,7 @@ import json
 import os
 import re
 import sys
+from threading import Thread
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -130,6 +131,29 @@ def generate(model, history, sources=()):
     return answer
 
 
+class ChatServer(HTTPServer):
+    model = None
+    loading = False
+    failed = False
+
+    def start_model(self):
+        if self.loading or self.model is not None:
+            return
+        self.loading = True
+        self.failed = False
+        Thread(target=self.load_model, daemon=True).start()
+
+    def load_model(self):
+        try:
+            self.model = Lyra(self.model_path)
+            print("Lyra is ready on port 8000.", flush=True)
+        except Exception:
+            self.failed = True
+            raise
+        finally:
+            self.loading = False
+
+
 class Chat(BaseHTTPRequestHandler):
     def send_body(self, status, body, content_type="application/json"):
         self.send_response(status)
@@ -140,15 +164,25 @@ class Chat(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path != "/":
+        if self.path == "/ready":
+            ready = self.server.model is not None
+            self.send_body(200 if ready else 503, json.dumps({
+                "ready": ready, "failed": self.server.failed
+            }).encode())
+            return
+        if self.path not in {"/", "/trigger"}:
             self.send_error(404)
             return
+        self.server.start_model()
         provider = b"Brave Search" if os.getenv("BRAVE_SEARCH_API_KEY") else b"Wikipedia"
         self.send_body(200, PAGE.replace(b"{{provider}}", provider), "text/html; charset=utf-8")
 
     def do_POST(self):
         if self.path != "/chat" or self.headers.get_content_type() != "application/json":
             self.send_error(400)
+            return
+        if self.server.model is None:
+            self.send_body(503, b'{"error":"Lyra is still loading. Try again shortly."}')
             return
         try:
             size = int(self.headers.get("Content-Length", 0))
@@ -167,7 +201,6 @@ class Chat(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = HTTPServer(("127.0.0.1", 8000), Chat)
-    server.model = Lyra(sys.argv[1])
-    print("Lyra is ready on port 8000.", flush=True)
+    server = ChatServer(("127.0.0.1", 8000), Chat)
+    server.model_path = sys.argv[1]
     server.serve_forever()
