@@ -39,20 +39,20 @@ export class Wake {
   async fetch(request) {
     const app = target(this.env, new URL(request.url).pathname.slice(1));
     const headers = {
-      "Authorization": "Bearer " + this.env.GITHUB_TOKEN,
+      "Authorization": "Bearer " + this.env.GITHUB_TOKEN.trim(),
       "Accept": "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
       "User-Agent": "Wolfeus-LakeHouse-Wake"
     };
-    const options = { headers, redirect: "error", signal: AbortSignal.timeout(10000) };
+    const options = { headers, redirect: "manual" };
+    let stage = "GitHub status";
     try {
       const info = await fetch(app.api, options);
       if (!info.ok) return result("GitHub status check failed (" + info.status + ")", 503);
       const { state } = await info.json();
       if (state === "Available") {
-        const page = await fetch(app.origin + "/trigger", {
-          redirect: "manual", signal: AbortSignal.timeout(8000)
-        });
+        stage = "Chat readiness";
+        const page = await fetch(app.origin + "/trigger", { redirect: "manual" });
         if (page.status === 200 && (await page.text()).includes("Wolfeus LakeHouse")) {
           return result("online");
         }
@@ -60,6 +60,7 @@ export class Wake {
       }
       if (state !== "Shutdown") return result("starting", 202);
 
+      stage = "Startup limit";
       const now = Date.now();
       const day = new Date(now).toISOString().slice(0, 10);
       const decision = await this.storage.transaction(async tx => {
@@ -72,12 +73,14 @@ export class Wake {
       });
       if (decision === "limit") return result("limit", 429);
       if (decision === "start") {
+        stage = "GitHub start";
         const response = await fetch(app.api + "/start", { ...options, method: "POST" });
         if (!response.ok && response.status !== 304) return result("GitHub start failed (" + response.status + ")", 503);
       }
       return result("starting", 202);
     } catch {
-      return result("Service connection failed", 503);
+      if (stage === "Chat readiness") return result("starting", 202);
+      return result(stage + " connection failed", 503);
     }
   }
 }
