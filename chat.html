@@ -2,99 +2,67 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lyra Vanilla · Wolfeus LakeHouse</title>
+<title>Lyra · Wolfeus LakeHouse</title>
 <style>
   * {box-sizing:border-box}
-  :root {color:#203c39; background:#faf9f4; font:16px/1.6 system-ui,sans-serif; --ink:#174d48; --edge:#dedfd5}
-  body {margin:0}
+  html {color-scheme:dark}
+  :root {color:#e5e9ef; background:#0d0f13; font:16px/1.6 system-ui,sans-serif; --ink:#8cdef6; --edge:#2c3039}
+  body {margin:0;background:radial-gradient(ellipse at 30% 0%,#1f2834 0%,transparent 52%)}
   [hidden] {display:none!important}
   main {margin:auto;max-width:940px;height:100dvh;display:flex;flex-direction:column;padding:0 clamp(16px,4vw,42px)}
   header, form, .identity, .answer, footer {display:flex;align-items:center;gap:14px}
   header {padding:22px 0;border-bottom:1px solid var(--edge);justify-content:space-between}
   h1 {margin:0;font-size:26px;letter-spacing:-1px;line-height:1.35;display:flex;align-items:center;gap:10px}
-  h1 span {font-size:12px;font-weight:600;letter-spacing:.2px;background:#f8e6b8;color:#65481d;padding:2px 10px;border-radius:20px}
-  small {font-size:13px;color:#5d6b64}
-  .brand {font-size:12px;color:#516960;font-weight:600;letter-spacing:.03em}
+  h1 span {font-size:12px;font-weight:600;letter-spacing:.2px;background:#25303c;color:#b9d4e6;padding:2px 10px;border-radius:20px}
+  small {font-size:13px;color:#a5afbe}
+  .brand {font-size:12px;color:#9aaabc;font-weight:600;letter-spacing:.03em}
   button {cursor:pointer;font:inherit;font-size:14px;font-weight:600;border:0;padding:10px 16px;border-radius:14px}
   button:disabled {opacity:.55;cursor:wait}
-  #reset {background:transparent;border:1px solid #cbd3c9;color:var(--ink);white-space:nowrap}
-  #reset:hover {background:#eeefe8}
+  #reset {background:transparent;border:1px solid #414b59;color:var(--ink);white-space:nowrap}
+  #reset:hover {background:#2c3642}
   #thread {flex:1;overflow:auto;padding:24px 0;scrollbar-width:thin}
   p {margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-  .user {margin:24px 0 24px auto;width:fit-content;max-width:82%;background:var(--ink);color:white;padding:12px 18px;border-radius:22px 22px 5px 22px}
+  .user {margin:24px 0 24px auto;width:fit-content;max-width:82%;background:#263747;color:#f3f7fc;padding:12px 18px;border-radius:22px 22px 5px 22px}
   .answer {align-items:flex-start;padding:6px 0;max-width:94%}
   .answer strong {font-size:14px;font-weight:650;color:var(--ink);display:block;margin-bottom:4px}
   .answer div {min-width:0}
-  .face {
-    --size:52px;
-    width:var(--size);height:var(--size);flex:none;position:relative;overflow:hidden;
-    border-radius:50%;background:radial-gradient(circle at 45% 38%,#326969,#112a34 76%);
-    box-shadow:inset 0 0 0 1px #204f5366;
-  }
-  .identity .face {--size:68px}
-  .face i {position:absolute;display:block}
-  .hair {
-    inset:6% 13% 15%;border-radius:50% 50% 24% 22%;
-    background:linear-gradient(110deg,#294f59 3%,#0c1e30 29%,#081822 70%,#33727b);
-    clip-path:polygon(0 40%,8% 17%,28% 4%,58% 0,84% 10%,98% 32%,100% 92%,77% 100%,55% 84%,33% 98%,4% 94%);
-  }
-  .neck {
-    inset:66% 5% -4%;background:linear-gradient(90deg,#183741 0 32%,#84c6c8 34%,#d8e7e3 48%,#488489 60%,#142e3c 65%);
-    clip-path:polygon(36% 0,64% 0,65% 40%,97% 69%,100% 100%,0 100%,3% 69%,35% 40%);
-  }
-  .mask {
-    inset:19% 25% 23%;border-radius:44% 44% 50% 50% / 35% 35% 68% 68%;
-    background:linear-gradient(110deg,#8ec5cb 0%,#eef4ed 30%,#d2e3e3 58%,#6ea4af 100%);
-    clip-path:polygon(0 0,100% 0,99% 54%,83% 81%,57% 100%,43% 100%,17% 81%,1% 54%);
-  }
-  .eyes {inset:40% 7% auto;height:13%;background:#102d3a;
-    clip-path:polygon(0 12%,31% 12%,44% 60%,30% 94%,12% 85%,0 12%,100% 12%,88% 85%,70% 94%,56% 60%,69% 12%,100% 12%);
-  }
-  .eyes::before,.eyes::after {content:"";position:absolute;top:25%;width:16%;height:57%;background:#55f4ee;border-radius:50%;left:16%}
-  .eyes::after {left:68%}
-  .mask::before {content:"";position:absolute;inset:30% 8% auto;height:6%;background:#244854;
-    clip-path:polygon(0 60%,16% 0,41% 85%,0 60%,100% 60%,84% 0,59% 85%,100% 60%)}
-  .mask::after {content:"";position:absolute;inset:51% 44% 33%;background:#79a4ad;clip-path:polygon(58% 0,100% 100%,0 90%)}
-  .mouth {inset:74% 34% auto;height:4%;background:#325563;border-radius:40%}
-  .fringe {inset:6% 13% 31%;background:linear-gradient(150deg,#4b8491,#102638 26%,#0e1f2c 65%,#274857);
-    clip-path:polygon(0 49%,9% 22%,29% 4%,55% 0,82% 9%,98% 31%,100% 90%,84% 71%,78% 41%,63% 26%,53% 24%,25% 47%,16% 71%,14% 100%,0 70%)}
-  .sensor {width:13%;height:21%;top:42%;right:15%;border-radius:40%;background:linear-gradient(90deg,#2c515e,#b3d2d2 48%,#123340 55%);box-shadow:0 0 0 1px #0b2935}
-  .sensor::after {content:"";position:absolute;inset:21% 16% 21% 58%;background:#65ffea;box-shadow:0 0 5px #4afae7}
+  .face {width:52px;height:52px;flex:none;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px #526270}
+  .identity .face {width:76px;height:76px}
   .thinking .face {outline:2px solid #62bfb6;outline-offset:3px}
-  form {background:white;border:1px solid #d7ddd4;border-radius:23px;padding:12px 14px;box-shadow:0 6px 22px #2346360a;align-items:flex-end}
-  form:focus-within {border-color:#69968b;box-shadow:0 0 0 3px #24685b12}
+  form {background:#181d25;border:1px solid #384253;border-radius:23px;padding:12px 14px;box-shadow:0 6px 22px #2346360a;align-items:flex-end}
+  form:focus-within {border-color:#72c6e4;box-shadow:0 0 0 3px #24685b12}
   textarea {min-width:0;flex:1;resize:none;border:none;outline:none;font:inherit;padding:5px 8px;color:inherit;background:transparent}
-  #send,#retry {color:white;background:var(--ink)}
-  #send:hover,#retry:hover {background:#0c3935}
-  footer {justify-content:space-between;flex-wrap:wrap;gap:6px;padding:13px 2px 20px;font-size:13px;color:#50665e}
+  #send,#retry {color:#09161b;background:var(--ink)}
+  #send:hover,#retry:hover {background:#bcf0ff}
+  footer {justify-content:space-between;flex-wrap:wrap;gap:6px;padding:13px 2px 20px;font-size:13px;color:#bac5d1}
   footer label {display:flex;align-items:center;gap:7px;cursor:pointer}
   input {accent-color:var(--ink);margin:0}
-  details {font-size:14px;margin:10px 0 18px 56px;color:#52675e}
+  details {font-size:14px;margin:10px 0 18px 56px;color:#bac5d1}
   summary {cursor:pointer;color:var(--ink);font-weight:600}
   details a {display:block;color:var(--ink);overflow-wrap:anywhere}
   details div {margin:10px 0;max-width:650px}
   #startup {flex:1;display:grid;align-content:center;justify-items:center;gap:18px;color:var(--ink)}
-  .ring {width:56px;height:56px;border:4px solid #eee4cb;border-top-color:var(--ink);border-radius:50%;animation:spin .85s linear infinite}
+  .ring {width:56px;height:56px;border:4px solid #374350;border-top-color:var(--ink);border-radius:50%;animation:spin .85s linear infinite}
   @keyframes spin {to {transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce) {*,*::before {animation:none!important}}
-  #status {color:#795021;font-size:14px;margin:0 0 9px}
+  #status {color:#ffcb95;font-size:14px;margin:0 0 9px}
   #status:empty {margin:0}
   @media (max-width:560px) {
     header {padding:15px 0;gap:8px}
     .identity {gap:9px}
-    .identity .face {--size:48px}
+    .identity .face {width:48px;height:48px}
     h1 {font-size:22px}
     header small {display:block;font-size:11px}
     #reset {padding:8px 10px;font-size:13px}
     .answer {gap:10px;max-width:100%}
-    .answer .face {--size:40px}
+    .answer .face {width:40px;height:40px}
     details {margin-left:44px}
     form {gap:6px;padding:10px}
     footer small {font-size:12px}
   }
 </style>
 <main>
-  <header><div class="identity"><span class="face" aria-hidden="true"><i class="hair"></i><i class="neck"></i><i class="mask"><i class="eyes"></i><i class="mouth"></i></i><i class="fringe"></i><i class="sensor"></i></span><div><div class="brand">Wolfeus LakeHouse</div><h1>Lyra <span>Vanilla</span></h1><small>Literally Your Responsive Assistant</small></div></div><button id="reset" hidden>New chat</button></header>
+  <header><div class="identity"><img class="face" src="/lyra.png" alt=""><div><div class="brand">Wolfeus LakeHouse</div><h1>Lyra <span aria-label="Version Vanilla">Vanilla</span></h1><small>Literally Your Responsive Assistant</small></div></div><button id="reset" hidden>New chat</button></header>
   <section id="startup">
     <div class="ring" aria-hidden="true"></div>
     <div id="loading" role="status">Loading Lyra…</div>
@@ -127,7 +95,7 @@ function bubble(role, text) {
   if (role === "user") {
     node.textContent = text
   } else {
-    node.innerHTML = '<span class="face" aria-hidden="true"><i class="hair"></i><i class="neck"></i><i class="mask"><i class="eyes"></i><i class="mouth"></i></i><i class="fringe"></i><i class="sensor"></i></span><div><strong>Lyra</strong><p></p></div>'
+    node.innerHTML = '<img class="face" src="/lyra.png" alt=""><div><strong>Lyra</strong><p></p></div>'
     node.querySelector("p").textContent = text
   }
   thread.append(node)

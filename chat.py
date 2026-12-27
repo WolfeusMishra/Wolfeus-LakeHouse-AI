@@ -14,7 +14,8 @@ from lyra import Lyra
 from retrieval import direct_evidence, resolve_topic, search, search_query, topic_reference
 
 PAGE = Path(__file__).with_name("chat.html").read_bytes()
-NAME = "Lyra Vanilla (Literally Your Responsive Assistant)"
+NAME = "Lyra (Literally Your Responsive Assistant)"
+VERSION = "Vanilla"
 CREATOR = "Anurag Mishra aka Wolfeus developed me at Wolfeus LakeHouse using Hugging Face’s SmolLM2-135M-Instruct as the base model."
 if os.environ.get("CODESPACES") == "true":
     HOST = "I’m running in GitHub Codespaces. Your browser sends messages to the remote server, where I generate replies."
@@ -24,7 +25,7 @@ else:
     HOST = "I’m running on the computer hosting this chat server."
 
 SYSTEM = (
-    f"You are {NAME}. {CREATOR} {HOST} "
+    f"You are {NAME}. Your version is {VERSION}. {CREATOR} {HOST} "
     "You are a female AI assistant. Use a professional, precise tone. Focus on the task. "
     "Avoid flirting, romantic roleplay, and claims of physical presence or invented memories. "
     "Lyra is your name. Address the user by name only if they introduce themselves. "
@@ -43,8 +44,10 @@ def identity_reply(question):
     text = re.sub(r"^lyra[, ]+|[, ]+lyra$", "", text)
     if text in {"are you a woman", "are you a girl", "are you female", "what is your gender"}:
         return "I’m Lyra, a female AI assistant. I run as software and use she/her pronouns."
+    if text in {"what version are you", "what is your version", "which version are you", "what version is lyra"}:
+        return f"My version is {VERSION}."
     if text in {"who are you", "what is your name", "what's your name", "what does lyra stand for",
-                "what version are you", "what is your version", "what is your full name", "what is lyra", "what is the full form of lyra"}:
+                "what is your full name", "what is lyra", "what is the full form of lyra"}:
         return f"I’m {NAME}, a female AI assistant. I can answer questions and help you investigate software issues."
     text = re.sub(r"^who (?:is|was) the (?:creator|developer) of (?:lyra|you)$", "who created you", text)
     if re.fullmatch(r"who (?:(?:created|made|built|developed|designed|trained) (?:you|lyra)|(?:is|was) your (?:creator|developer|designer)|(?:is|was) behind lyra)", text):
@@ -170,6 +173,9 @@ class Chat(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path == "/lyra.png":
+            self.send_body(200, Path(__file__).with_name("lyra.png").read_bytes(), "image/png")
+            return
         if self.path == "/ready":
             ready = self.server.model is not None
             self.send_body(200 if ready else 503, json.dumps({
