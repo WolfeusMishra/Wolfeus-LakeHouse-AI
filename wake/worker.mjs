@@ -26,7 +26,7 @@ export default {
     if (request.headers.get("Origin") !== url.origin ||
         request.headers.get("X-LakeHouse") !== "wake") return result("forbidden", 403);
     if (!env.GITHUB_TOKEN) return result("configuration", 503);
-    return env.WAKE.getByName(match[1]).fetch("https://internal/" + match[1]);
+    return env.WAKE.getByName(match[1]).fetch(new Request("https://internal/" + match[1]));
   }
 };
 
