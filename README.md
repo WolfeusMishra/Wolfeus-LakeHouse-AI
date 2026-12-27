@@ -10,6 +10,20 @@ Lyra (Literally Your Responsive Assistant) was developed by Anurag Mishra [Wolfe
 
 The chat uses up to five previous exchanges. Factual questions trigger a search before generation. The chat sends the current query to Wikipedia by default, or to Brave Search when the Codespace has a BRAVE_SEARCH_API_KEY secret. Turn off search for private topics. Expand Sources searched to inspect the excerpts. A notice appears if retrieval fails. Reloading the page clears the conversation. Lyra can make mistakes even when results are available. The training report compares eight unseen follow-ups before and after dialogue training. If the artifact has expired, run **Lyra v1** on main and restart the Codespace.
 
+## Next Lyra upgrade checklist
+
+Use the current trained Vanilla checkpoint as the starting point. Record its GitHub Actions run ID and compare the upgraded model against it on the same held-out questions. Keep the following two-turn conversation out of the training set.
+
+1. “What are the steps involved in development of a software?”
+2. “i want to understand the steps involved in development of an AI model”
+
+- [ ] **Software development.** Explain the lifecycle from requirements through design, implementation, testing, deployment and maintenance. Reject filler such as “Test the testing” and duplicate deployment steps.
+- [ ] **AI development.** Cover the objective, data preparation, training and validation splits, model choice, tuning, held-out evaluation, deployment and monitoring. Explain the retraining loop once, including when to stop.
+- [ ] **Repetition and endings.** Test for repeated blocks like steps 5–9, 10–14 and 15–19 in the original AI answer. Check whether generation reached the 160-token limit. Require a complete final sentence and no dangling number such as “20.” or “Test the optimization 2”.
+- [ ] **Presentation and evidence.** Render each numbered step on its own line. Distinguish search results from sources supporting specific claims. Test with search enabled and disabled.
+- [ ] **Training.** Fine-tune the existing checkpoint on reviewed examples of concise, accurate answers and follow-ups. Compare completeness, repetition, truncation and factual accuracy with Vanilla. Retain the existing identity and context tests.
+- [ ] **Volunteer feedback.** Before collecting examples, offer a separate opt-in with a clear explanation of training use. Let participants review what they share. Remove personal details, review corrections and keep approved examples in restricted storage. Ordinary chat is temporary and does not train the model.
+
 ## Brave Search
 
 Create a [Brave Search API key](https://api-dashboard.search.brave.com/documentation/quickstart). In [Codespaces secrets](https://github.com/settings/codespaces), add it as BRAVE_SEARCH_API_KEY and grant access to Wolfeus-LakeHouse-AI. Stop and restart the Codespace. The chat footer should show **Use Brave Search for factual questions**. Each search sends the current query to Brave and retrieves up to three web snippets.
