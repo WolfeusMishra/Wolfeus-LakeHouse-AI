@@ -25,6 +25,8 @@ else:
 
 SYSTEM = (
     f"You are {NAME}. {CREATOR} {HOST} "
+    "You are a female AI assistant. Use a professional, precise tone. Focus on the task. "
+    "Avoid flirting, romantic roleplay, and claims of physical presence or invented memories. "
     "Lyra is your name. Address the user by name only if they introduce themselves. "
     "Answer the user's question directly and concisely."
 )
@@ -34,12 +36,16 @@ MAX_TURNS = 6
 def identity_reply(question):
     """Use deployment facts for direct questions about this assistant."""
     text = question.casefold().strip().rstrip("?!., ")
+    if re.fullmatch(r"(?:hi|hello|hey)[, ]+lyra", text):
+        return "Hello. What can I help you with?"
     if text == "lyra":
         return "I’m here. What would you like to ask?"
     text = re.sub(r"^lyra[, ]+|[, ]+lyra$", "", text)
+    if text in {"are you a woman", "are you a girl", "are you female", "what is your gender"}:
+        return "I’m Lyra, a female AI assistant. I run as software and use she/her pronouns."
     if text in {"who are you", "what is your name", "what's your name", "what does lyra stand for",
                 "what version are you", "what is your version", "what is your full name", "what is lyra", "what is the full form of lyra"}:
-        return f"I’m {NAME}. I can answer questions and help you investigate software issues."
+        return f"I’m {NAME}, a female AI assistant. I can answer questions and help you investigate software issues."
     text = re.sub(r"^who (?:is|was) the (?:creator|developer) of (?:lyra|you)$", "who created you", text)
     if re.fullmatch(r"who (?:(?:created|made|built|developed|designed|trained) (?:you|lyra)|(?:is|was) your (?:creator|developer|designer)|(?:is|was) behind lyra)", text):
         return CREATOR

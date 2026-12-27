@@ -25,16 +25,42 @@
   .answer {align-items:flex-start;padding:6px 0;max-width:94%}
   .answer strong {font-size:14px;font-weight:650;color:var(--ink);display:block;margin-bottom:4px}
   .answer div {min-width:0}
-  .face {--size:42px;display:inline-block;position:relative;flex:none;width:var(--size);height:var(--size);border-radius:50%;background:linear-gradient(145deg,#ffe9b4,#f7c77f);box-shadow:inset 0 0 0 1px #ae713426}
-  .identity .face {--size:56px}
-  .face i {position:absolute;inset:18% 11% 16%;background:#fffaf0;border-radius:48% 48% 45% 45%;box-shadow:0 3px 0 #d8935044}
-  .face i::before {content:"";position:absolute;top:35%;left:23%;width:12%;height:24%;border-radius:50%;background:#194c48;box-shadow:calc(var(--size)*.33) 0 #194c48}
-  .face i::after {content:"";position:absolute;top:56%;left:39%;width:22%;height:12%;border:0 solid #194c48;border-bottom-width:2px;border-radius:0 0 50% 50%}
-  .face::after {content:"";position:absolute;inset:60% 19% auto;height:9%;background:radial-gradient(ellipse at 10% 50%,#ffb59b 0 11%,transparent 15%),radial-gradient(ellipse at 90% 50%,#ffb59b 0 11%,transparent 15%)}
-  .thinking i::before {animation:blink 1.8s infinite}
-  .thinking .face {animation:float 1.4s ease-in-out infinite}
-  @keyframes blink {0%,88%,100%{transform:scaleY(1)} 94%{transform:scaleY(.12)}}
-  @keyframes float {50%{transform:translateY(-4px)}}
+  .face {
+    --size:52px;
+    width:var(--size);height:var(--size);flex:none;position:relative;overflow:hidden;
+    border-radius:50%;background:radial-gradient(circle at 45% 38%,#326969,#112a34 76%);
+    box-shadow:inset 0 0 0 1px #204f5366;
+  }
+  .identity .face {--size:68px}
+  .face i {position:absolute;display:block}
+  .hair {
+    inset:6% 13% 15%;border-radius:50% 50% 24% 22%;
+    background:linear-gradient(110deg,#294f59 3%,#0c1e30 29%,#081822 70%,#33727b);
+    clip-path:polygon(0 40%,8% 17%,28% 4%,58% 0,84% 10%,98% 32%,100% 92%,77% 100%,55% 84%,33% 98%,4% 94%);
+  }
+  .neck {
+    inset:66% 5% -4%;background:linear-gradient(90deg,#183741 0 32%,#84c6c8 34%,#d8e7e3 48%,#488489 60%,#142e3c 65%);
+    clip-path:polygon(36% 0,64% 0,65% 40%,97% 69%,100% 100%,0 100%,3% 69%,35% 40%);
+  }
+  .mask {
+    inset:19% 25% 23%;border-radius:44% 44% 50% 50% / 35% 35% 68% 68%;
+    background:linear-gradient(110deg,#8ec5cb 0%,#eef4ed 30%,#d2e3e3 58%,#6ea4af 100%);
+    clip-path:polygon(0 0,100% 0,99% 54%,83% 81%,57% 100%,43% 100%,17% 81%,1% 54%);
+  }
+  .eyes {inset:40% 7% auto;height:13%;background:#102d3a;
+    clip-path:polygon(0 12%,31% 12%,44% 60%,30% 94%,12% 85%,0 12%,100% 12%,88% 85%,70% 94%,56% 60%,69% 12%,100% 12%);
+  }
+  .eyes::before,.eyes::after {content:"";position:absolute;top:25%;width:16%;height:57%;background:#55f4ee;border-radius:50%;left:16%}
+  .eyes::after {left:68%}
+  .mask::before {content:"";position:absolute;inset:30% 8% auto;height:6%;background:#244854;
+    clip-path:polygon(0 60%,16% 0,41% 85%,0 60%,100% 60%,84% 0,59% 85%,100% 60%)}
+  .mask::after {content:"";position:absolute;inset:51% 44% 33%;background:#79a4ad;clip-path:polygon(58% 0,100% 100%,0 90%)}
+  .mouth {inset:74% 34% auto;height:4%;background:#325563;border-radius:40%}
+  .fringe {inset:6% 13% 31%;background:linear-gradient(150deg,#4b8491,#102638 26%,#0e1f2c 65%,#274857);
+    clip-path:polygon(0 49%,9% 22%,29% 4%,55% 0,82% 9%,98% 31%,100% 90%,84% 71%,78% 41%,63% 26%,53% 24%,25% 47%,16% 71%,14% 100%,0 70%)}
+  .sensor {width:13%;height:21%;top:42%;right:15%;border-radius:40%;background:linear-gradient(90deg,#2c515e,#b3d2d2 48%,#123340 55%);box-shadow:0 0 0 1px #0b2935}
+  .sensor::after {content:"";position:absolute;inset:21% 16% 21% 58%;background:#65ffea;box-shadow:0 0 5px #4afae7}
+  .thinking .face {outline:2px solid #62bfb6;outline-offset:3px}
   form {background:white;border:1px solid #d7ddd4;border-radius:23px;padding:12px 14px;box-shadow:0 6px 22px #2346360a;align-items:flex-end}
   form:focus-within {border-color:#69968b;box-shadow:0 0 0 3px #24685b12}
   textarea {min-width:0;flex:1;resize:none;border:none;outline:none;font:inherit;padding:5px 8px;color:inherit;background:transparent}
@@ -56,19 +82,19 @@
   @media (max-width:560px) {
     header {padding:15px 0;gap:8px}
     .identity {gap:9px}
-    .identity .face {--size:40px}
+    .identity .face {--size:48px}
     h1 {font-size:22px}
     header small {display:block;font-size:11px}
     #reset {padding:8px 10px;font-size:13px}
     .answer {gap:10px;max-width:100%}
-    .answer .face {--size:34px}
+    .answer .face {--size:40px}
     details {margin-left:44px}
     form {gap:6px;padding:10px}
     footer small {font-size:12px}
   }
 </style>
 <main>
-  <header><div class="identity"><span class="face" aria-hidden="true"><i></i></span><div><div class="brand">Wolfeus LakeHouse</div><h1>Lyra <span>Vanilla</span></h1><small>Literally Your Responsive Assistant</small></div></div><button id="reset" hidden>New chat</button></header>
+  <header><div class="identity"><span class="face" aria-hidden="true"><i class="hair"></i><i class="neck"></i><i class="mask"><i class="eyes"></i><i class="mouth"></i></i><i class="fringe"></i><i class="sensor"></i></span><div><div class="brand">Wolfeus LakeHouse</div><h1>Lyra <span>Vanilla</span></h1><small>Literally Your Responsive Assistant</small></div></div><button id="reset" hidden>New chat</button></header>
   <section id="startup">
     <div class="ring" aria-hidden="true"></div>
     <div id="loading" role="status">Loading Lyra…</div>
@@ -101,7 +127,7 @@ function bubble(role, text) {
   if (role === "user") {
     node.textContent = text
   } else {
-    node.innerHTML = '<span class="face" aria-hidden="true"><i></i></span><div><strong>Lyra</strong><p></p></div>'
+    node.innerHTML = '<span class="face" aria-hidden="true"><i class="hair"></i><i class="neck"></i><i class="mask"><i class="eyes"></i><i class="mouth"></i></i><i class="fringe"></i><i class="sensor"></i></span><div><strong>Lyra</strong><p></p></div>'
     node.querySelector("p").textContent = text
   }
   thread.append(node)
