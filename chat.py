@@ -14,7 +14,7 @@ from lyra import Lyra
 from retrieval import direct_evidence, resolve_topic, search, search_query, topic_reference
 
 PAGE = Path(__file__).with_name("chat.html").read_bytes()
-NAME = "Lyra v1 (Literally Your Responsive Assistant)"
+NAME = "Lyra Vanilla (Literally Your Responsive Assistant)"
 CREATOR = "Anurag Mishra aka Wolfeus developed me at Wolfeus LakeHouse using Hugging Face’s SmolLM2-135M-Instruct as the base model."
 if os.environ.get("CODESPACES") == "true":
     HOST = "I’m running in GitHub Codespaces. Your browser sends messages to the remote server, where I generate replies."
@@ -38,7 +38,7 @@ def identity_reply(question):
         return "I’m here. What would you like to ask?"
     text = re.sub(r"^lyra[, ]+|[, ]+lyra$", "", text)
     if text in {"who are you", "what is your name", "what's your name", "what does lyra stand for",
-                "what is your full name", "what is lyra", "what is the full form of lyra"}:
+                "what version are you", "what is your version", "what is your full name", "what is lyra", "what is the full form of lyra"}:
         return f"I’m {NAME}. I can answer questions and help you investigate software issues."
     text = re.sub(r"^who (?:is|was) the (?:creator|developer) of (?:lyra|you)$", "who created you", text)
     if re.fullmatch(r"who (?:(?:created|made|built|developed|designed|trained) (?:you|lyra)|(?:is|was) your (?:creator|developer|designer)|(?:is|was) behind lyra)", text):

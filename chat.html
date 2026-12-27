@@ -2,53 +2,73 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lyra · Wolfeus LakeHouse</title>
+<title>Lyra Vanilla · Wolfeus LakeHouse</title>
 <style>
   * {box-sizing:border-box}
-  body {margin:0;background:#f8f8fc;color:#23223b;font:16px/1.55 system-ui,sans-serif}
-  main {max-width:820px;margin:auto;height:100dvh;display:flex;flex-direction:column;padding:0 22px}
-  header,form {display:flex;align-items:center;gap:14px}
-  header {padding:20px 0;border-bottom:1px solid #dedee8}
-  .brand {font-size:13px;font-weight:600;color:#51419b;letter-spacing:.02em}
-  h1 {font-size:24px;letter-spacing:-1px;margin:0}
-  small {color:#696783}
-  header small {display:block;line-height:1.35}
-  h1 span {font-size:13px;letter-spacing:0;color:#696783;font-weight:500}
-  #reset {flex-shrink:0;white-space:nowrap}
-  @media (max-width:430px) {
-    main {padding:0 14px}
-    header {gap:4px}
-    #reset {padding:10px 6px}
-  }
-  button {cursor:pointer;font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 16px}
+  :root {color:#203c39; background:#faf9f4; font:16px/1.6 system-ui,sans-serif; --ink:#174d48; --edge:#dedfd5}
+  body {margin:0}
+  [hidden] {display:none!important}
+  main {margin:auto;max-width:940px;height:100dvh;display:flex;flex-direction:column;padding:0 clamp(16px,4vw,42px)}
+  header, form, .identity, .answer, footer {display:flex;align-items:center;gap:14px}
+  header {padding:22px 0;border-bottom:1px solid var(--edge);justify-content:space-between}
+  h1 {margin:0;font-size:26px;letter-spacing:-1px;line-height:1.35;display:flex;align-items:center;gap:10px}
+  h1 span {font-size:12px;font-weight:600;letter-spacing:.2px;background:#f8e6b8;color:#65481d;padding:2px 10px;border-radius:20px}
+  small {font-size:13px;color:#5d6b64}
+  .brand {font-size:12px;color:#516960;font-weight:600;letter-spacing:.03em}
+  button {cursor:pointer;font:inherit;font-size:14px;font-weight:600;border:0;padding:10px 16px;border-radius:14px}
   button:disabled {opacity:.55;cursor:wait}
-  #reset {margin-left:auto;background:transparent;color:#5644a3}
-  #thread {flex:1;overflow:auto;padding:18px 0}
-  p {padding:14px 18px;border-radius:18px;background:white;max-width:87%;white-space:pre-wrap;overflow-wrap:any;margin:12px 0}
-  .user {margin-left:auto;width:fit-content;background:#51419b;color:white;border-bottom-right-radius:4px}
-  .assistant {border-bottom-left-radius:4px}
-  form {background:white;border:1px solid #d9d8e4;border-radius:20px;padding:10px;margin-bottom:8px}
-  form:focus-within {border-color:#7967cf}
-  textarea {flex:1;min-width:0;resize:none;border:none;outline:none;font:inherit;padding:6px}
-  #send {background:#51419b;color:white}
-  footer {text-align:center;padding-bottom:16px}
-  footer label {display:flex;justify-content:center;align-items:center;gap:6px;font-size:14px;color:#55468c}
-  input {accent-color:#51419b}
-  details {font-size:14px;margin:0 0 18px 16px;color:#615884}
-  summary {cursor:pointer}
-  details a {display:block;color:#5644a3;overflow-wrap:anywhere}
-  details div {margin:8px 0;max-width:650px}
-  [hidden] {display:none !important}
-  #startup {flex:1;display:grid;align-content:center;justify-items:center;gap:18px;color:#51419b}
-  .ring {width:64px;height:64px;border:5px solid #e4dff7;border-top-color:#51419b;
-    border-radius:50%;animation:spin .85s linear infinite}
+  #reset {background:transparent;border:1px solid #cbd3c9;color:var(--ink);white-space:nowrap}
+  #reset:hover {background:#eeefe8}
+  #thread {flex:1;overflow:auto;padding:24px 0;scrollbar-width:thin}
+  p {margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .user {margin:24px 0 24px auto;width:fit-content;max-width:82%;background:var(--ink);color:white;padding:12px 18px;border-radius:22px 22px 5px 22px}
+  .answer {align-items:flex-start;padding:6px 0;max-width:94%}
+  .answer strong {font-size:14px;font-weight:650;color:var(--ink);display:block;margin-bottom:4px}
+  .answer div {min-width:0}
+  .face {--size:42px;display:inline-block;position:relative;flex:none;width:var(--size);height:var(--size);border-radius:50%;background:linear-gradient(145deg,#ffe9b4,#f7c77f);box-shadow:inset 0 0 0 1px #ae713426}
+  .identity .face {--size:56px}
+  .face i {position:absolute;inset:18% 11% 16%;background:#fffaf0;border-radius:48% 48% 45% 45%;box-shadow:0 3px 0 #d8935044}
+  .face i::before {content:"";position:absolute;top:35%;left:23%;width:12%;height:24%;border-radius:50%;background:#194c48;box-shadow:calc(var(--size)*.33) 0 #194c48}
+  .face i::after {content:"";position:absolute;top:56%;left:39%;width:22%;height:12%;border:0 solid #194c48;border-bottom-width:2px;border-radius:0 0 50% 50%}
+  .face::after {content:"";position:absolute;inset:60% 19% auto;height:9%;background:radial-gradient(ellipse at 10% 50%,#ffb59b 0 11%,transparent 15%),radial-gradient(ellipse at 90% 50%,#ffb59b 0 11%,transparent 15%)}
+  .thinking i::before {animation:blink 1.8s infinite}
+  .thinking .face {animation:float 1.4s ease-in-out infinite}
+  @keyframes blink {0%,88%,100%{transform:scaleY(1)} 94%{transform:scaleY(.12)}}
+  @keyframes float {50%{transform:translateY(-4px)}}
+  form {background:white;border:1px solid #d7ddd4;border-radius:23px;padding:12px 14px;box-shadow:0 6px 22px #2346360a;align-items:flex-end}
+  form:focus-within {border-color:#69968b;box-shadow:0 0 0 3px #24685b12}
+  textarea {min-width:0;flex:1;resize:none;border:none;outline:none;font:inherit;padding:5px 8px;color:inherit;background:transparent}
+  #send,#retry {color:white;background:var(--ink)}
+  #send:hover,#retry:hover {background:#0c3935}
+  footer {justify-content:space-between;flex-wrap:wrap;gap:6px;padding:13px 2px 20px;font-size:13px;color:#50665e}
+  footer label {display:flex;align-items:center;gap:7px;cursor:pointer}
+  input {accent-color:var(--ink);margin:0}
+  details {font-size:14px;margin:10px 0 18px 56px;color:#52675e}
+  summary {cursor:pointer;color:var(--ink);font-weight:600}
+  details a {display:block;color:var(--ink);overflow-wrap:anywhere}
+  details div {margin:10px 0;max-width:650px}
+  #startup {flex:1;display:grid;align-content:center;justify-items:center;gap:18px;color:var(--ink)}
+  .ring {width:56px;height:56px;border:4px solid #eee4cb;border-top-color:var(--ink);border-radius:50%;animation:spin .85s linear infinite}
   @keyframes spin {to {transform:rotate(360deg)}}
-  @media (prefers-reduced-motion:reduce) {.ring {animation:none}}
-  #retry {background:#51419b;color:white}
-  #status {color:#684c93;min-height:1.6em}
+  @media (prefers-reduced-motion:reduce) {*,*::before {animation:none!important}}
+  #status {color:#795021;font-size:14px;margin:0 0 9px}
+  #status:empty {margin:0}
+  @media (max-width:560px) {
+    header {padding:15px 0;gap:8px}
+    .identity {gap:9px}
+    .identity .face {--size:40px}
+    h1 {font-size:22px}
+    header small {display:block;font-size:11px}
+    #reset {padding:8px 10px;font-size:13px}
+    .answer {gap:10px;max-width:100%}
+    .answer .face {--size:34px}
+    details {margin-left:44px}
+    form {gap:6px;padding:10px}
+    footer small {font-size:12px}
+  }
 </style>
 <main>
-  <header><div><div class="brand">Wolfeus LakeHouse</div><h1>Lyra <span>v1</span></h1><small>Literally Your Responsive Assistant</small></div><button id="reset" hidden>New chat</button></header>
+  <header><div class="identity"><span class="face" aria-hidden="true"><i></i></span><div><div class="brand">Wolfeus LakeHouse</div><h1>Lyra <span>Vanilla</span></h1><small>Literally Your Responsive Assistant</small></div></div><button id="reset" hidden>New chat</button></header>
   <section id="startup">
     <div class="ring" aria-hidden="true"></div>
     <div id="loading" role="status">Loading Lyra…</div>
@@ -76,9 +96,14 @@ const web = document.querySelector('#web')
 const messages = []
 
 function bubble(role, text) {
-  const node = document.createElement('p')
-  node.className = role
-  node.textContent = text
+  const node = document.createElement(role === "user" ? "p" : "article")
+  node.className = role === "user" ? "user" : "answer"
+  if (role === "user") {
+    node.textContent = text
+  } else {
+    node.innerHTML = '<span class="face" aria-hidden="true"><i></i></span><div><strong>Lyra</strong><p></p></div>'
+    node.querySelector("p").textContent = text
+  }
   thread.append(node)
   thread.scrollTop = thread.scrollHeight
   return node
@@ -132,8 +157,10 @@ form.onsubmit = async event => {
   if (!content || form.hidden || send.disabled) return
   send.disabled = reset.disabled = field.disabled = web.disabled = true
   field.value = ''
-  statusLine.textContent = web.checked ? 'Checking for relevant sources…' : 'Lyra is thinking…'
+  statusLine.textContent = ''
   const question = bubble('user', content)
+  const pending = bubble('assistant', web.checked ? 'Checking for relevant sources…' : 'Thinking…')
+  pending.classList.add('thinking')
   messages.push({role:'user', content})
   try {
     const response = await fetch('/chat', {
@@ -143,6 +170,7 @@ form.onsubmit = async event => {
     const result = await response.json()
     if (!response.ok) throw new Error(result.error)
     messages.push({role:'assistant', content:result.answer})
+    pending.remove()
     bubble('assistant', result.answer)
     if (result.sources?.length) {
       const panel = document.createElement('details')
@@ -165,6 +193,7 @@ form.onsubmit = async event => {
     statusLine.textContent = result.status || ''
   } catch (error) {
     messages.pop()
+    pending.remove()
     question.remove()
     field.value = content
     statusLine.textContent = 'Could not get a reply. ' + error.message
