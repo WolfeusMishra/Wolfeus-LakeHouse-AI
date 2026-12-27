@@ -47,7 +47,7 @@ export class Wake {
     const options = { headers, redirect: "error", signal: AbortSignal.timeout(10000) };
     try {
       const info = await fetch(app.api, options);
-      if (!info.ok) return result("unavailable", 503);
+      if (!info.ok) return result("GitHub status check failed (" + info.status + ")", 503);
       const { state } = await info.json();
       if (state === "Available") {
         const page = await fetch(app.origin + "/trigger", {
@@ -73,11 +73,11 @@ export class Wake {
       if (decision === "limit") return result("limit", 429);
       if (decision === "start") {
         const response = await fetch(app.api + "/start", { ...options, method: "POST" });
-        if (!response.ok && response.status !== 304) return result("unavailable", 503);
+        if (!response.ok && response.status !== 304) return result("GitHub start failed (" + response.status + ")", 503);
       }
       return result("starting", 202);
     } catch {
-      return result("unavailable", 503);
+      return result("Service connection failed", 503);
     }
   }
 }
@@ -116,16 +116,20 @@ async function launch() {
         statusLine.textContent = 'Daily startup limit reached. Please return after midnight UTC.'
         break
       }
-      if (state !== 'starting') break
+      if (state !== 'starting') {
+        statusLine.textContent = state || 'Startup failed.'
+        break
+      }
       statusLine.textContent = 'Starting ${app.label}… This may take a minute.'
     } catch {
+      statusLine.textContent = "Launcher connection failed."
       break
     }
     await new Promise(resolve => setTimeout(resolve, 5000))
   }
   document.querySelector('.ring').hidden = true
   if (statusLine.textContent.startsWith('Daily')) return
-  statusLine.textContent = '${app.label} is unavailable right now.'
+  if (Date.now() >= deadline) statusLine.textContent = 'Startup timed out. Try again shortly.'
   retry.hidden = false
 }
 launch()
