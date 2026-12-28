@@ -12,6 +12,13 @@ The chat uses up to five previous exchanges. Factual questions trigger a search 
 
 ## Next Lyra upgrade checklist
 
+**First experiment.** Use [Vanilla run 2](../../actions/runs/51846343362) as the baseline. Its artifact expires on 8 January 2027. Keep the checkpoint in private GitHub storage before expiry. The default training script starts from SmolLM2, so explicitly load the saved model for this experiment.
+
+- Run one isolated GitHub Actions comparison with a 20-minute timeout. Use one pass over up to 120 short examples from [OpenAssistant](https://huggingface.co/datasets/OpenAssistant/oasst1), [Smol-Constraints](https://huggingface.co/datasets/HuggingFaceTB/smoltalk) and [Glaive RAG](https://huggingface.co/datasets/glaiveai/RAG-v1). Record dataset revisions and example IDs. Keep the existing context checks and both questions below for evaluation.
+- Compare the actual answers before and after training. Check for repeated steps, incomplete endings, missing concepts and incorrect citations. Use fixed passages for the first retrieval tests to avoid spending search credits. Review the results before deploying or expanding the sample.
+- Test [Tavily basic search](https://docs.tavily.com/documentation/api-credits) separately with a server-side key and a shared usage cap. Keep Wikipedia available when the allowance runs out.
+
+
 Use the current trained Vanilla checkpoint as the starting point. Record its GitHub Actions run ID and compare the upgraded model against it on the same held-out questions. Keep the following two-turn conversation out of the training set.
 
 1. “What are the steps involved in development of a software?”
