@@ -11,6 +11,7 @@ import requests
 import torch
 
 from lyra import Lyra
+from arithmetic import calculate
 from vision import describe
 from spectroscope import synthesize
 from retrieval import direct_evidence, resolve_topic, search, search_query, topic_reference
@@ -81,6 +82,9 @@ def reply(model, messages, web=False, scene=None):
     fact = identity_reply(messages[-1]["content"])
     if fact:
         return {"answer": fact, "sources": []}
+    calculation = calculate(messages[-1]["content"])
+    if calculation is not None:
+        return {"answer": calculation, "sources": []}
     history = messages[-(2 * MAX_TURNS - 1):]
     question = resolve_topic(history)
     query = search_query(question)

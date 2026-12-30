@@ -10,6 +10,8 @@ Lyra (Literally Your Responsive Assistant) was developed by Anurag Mishra [Wolfe
 
 The chat uses up to five previous exchanges. Factual questions trigger a search before generation. The chat sends the current query to Wikipedia by default, or to Brave Search when the Codespace has a BRAVE_SEARCH_API_KEY secret. Turn off search for private topics. Expand Sources searched to inspect the excerpts. A notice appears if retrieval fails. Reloading the page clears the conversation. Lyra can make mistakes even when results are available. The training report compares eight unseen follow-ups before and after dialogue training. If the artifact has expired, run **Lyra v1** on main and restart the Codespace.
 
+Lyra calculates basic arithmetic locally before web search or model generation. Try “What is ten times ten?”, “15 percent of 200” or “(3 + 4) × 2”.
+
 ## Voice and camera
 
 - **AudioScope**. Type a question or select Speak and allow microphone access. A completed spoken question is sent automatically. The browser may use a remote recognition service.
