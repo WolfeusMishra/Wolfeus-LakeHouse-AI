@@ -11,6 +11,8 @@ import requests
 import torch
 
 from lyra import Lyra
+from vision import describe
+from spectroscope import synthesize
 from retrieval import direct_evidence, resolve_topic, search, search_query, topic_reference
 
 PAGE = Path(__file__).with_name("chat.html").read_bytes()
@@ -61,7 +63,7 @@ def identity_reply(question):
 
 
 @torch.inference_mode()
-def reply(model, messages, web=False):
+def reply(model, messages, web=False, scene=None):
     if not isinstance(messages, list) or not messages or len(messages) % 2 == 0:
         raise ValueError("Send a question after each reply.")
     for index, message in enumerate(messages):
@@ -71,6 +73,11 @@ def reply(model, messages, web=False):
         content = message.get("content")
         if not isinstance(content, str) or not content.strip() or len(content) > 2000:
             raise ValueError("Messages must contain 1–2,000 characters.")
+    if scene is not None:
+        answer, summary = describe(scene, messages[-1]["content"])
+        if not answer:
+            answer = generate(model, messages[-(2 * MAX_TURNS - 1):], scene=summary)
+        return {"answer": answer, "sources": []}
     fact = identity_reply(messages[-1]["content"])
     if fact:
         return {"answer": fact, "sources": []}
@@ -114,8 +121,13 @@ def reply(model, messages, web=False):
 
 
 @torch.inference_mode()
-def generate(model, history, sources=()):
+def generate(model, history, sources=(), scene=None):
     system = SYSTEM
+    if scene:
+        system += (
+            "\nFieldscope detected these objects in the current camera scan: " + scene
+            + "\nUse only these detections for visual claims. Say when the scan lacks a requested detail."
+        )
     if sources:
         evidence = "\n".join(f"{item['title']}: {item['text']}" for item in sources)
         system += (
@@ -173,6 +185,10 @@ class Chat(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path == "/interaction.js":
+            script = Path(__file__).with_name(self.path[1:]).read_bytes()
+            self.send_body(200, script, "text/javascript; charset=utf-8")
+            return
         if self.path == "/lyra.png":
             self.send_body(200, Path(__file__).with_name("lyra.png").read_bytes(), "image/png")
             return
@@ -190,7 +206,7 @@ class Chat(BaseHTTPRequestHandler):
         self.send_body(200, PAGE.replace(b"{{provider}}", provider), "text/html; charset=utf-8")
 
     def do_POST(self):
-        if self.path != "/chat" or self.headers.get_content_type() != "application/json":
+        if self.path not in {"/chat", "/speech"} or self.headers.get_content_type() != "application/json":
             self.send_error(400)
             return
         if self.server.model is None:
@@ -201,8 +217,20 @@ class Chat(BaseHTTPRequestHandler):
             if not 0 < size <= 128000:
                 raise ValueError("Conversation too large. Start a new chat.")
             payload = json.loads(self.rfile.read(size))
-            if isinstance(payload, dict):
-                result = reply(self.server.model, payload.get("messages"), web=payload.get("web") is True)
+            if self.path == "/speech":
+                if not isinstance(payload, dict):
+                    raise ValueError("Expected a speech request.")
+                try:
+                    result = synthesize(payload.get("text"), payload.get("voice", "bf_emma"))
+                except ValueError:
+                    raise
+                except Exception as error:
+                    print("Spectroscope error:", error, file=sys.stderr)
+                    self.send_body(503, b'{"error":"Emma is unavailable. Try Browser voice."}')
+                    return
+            elif isinstance(payload, dict):
+                result = reply(self.server.model, payload.get("messages"),
+                               web=payload.get("web") is True, scene=payload.get("scene"))
             else:
                 result = reply(self.server.model, payload)
             status = 200

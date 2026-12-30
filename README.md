@@ -10,6 +10,18 @@ Lyra (Literally Your Responsive Assistant) was developed by Anurag Mishra [Wolfe
 
 The chat uses up to five previous exchanges. Factual questions trigger a search before generation. The chat sends the current query to Wikipedia by default, or to Brave Search when the Codespace has a BRAVE_SEARCH_API_KEY secret. Turn off search for private topics. Expand Sources searched to inspect the excerpts. A notice appears if retrieval fails. Reloading the page clears the conversation. Lyra can make mistakes even when results are available. The training report compares eight unseen follow-ups before and after dialogue training. If the artifact has expired, run **Lyra v1** on main and restart the Codespace.
 
+## Voice and camera
+
+- **AudioScope**. Type a question or select Speak and allow microphone access. A completed spoken question is sent automatically. The browser may use a remote recognition service.
+- **Spectroscope**. Lyra speaks each reply using Emma by default. The current word appears during playback. Enable Keep captions to build and retain the full reply as she speaks. Replay repeats a reply. Stop speech interrupts it. Browser voice is an alternative and depends on browser word events for captions.
+- **Fieldscope**. Ask “What can you see?” and approve a single scan. Lyra describes the detected objects, then the camera closes. Ask “Show me what you see” for a live preview, which stays open until you close it or ask another question. Camera frames stay in the browser. Questions with a scan bypass external search and send only object labels and positions alongside the message.
+
+The chat loads Fieldscope’s [published detector](https://wolfeusmishra.github.io/Fieldscope/detector.js) when a camera request is approved. It recognizes 80 object classes. It can count detected people and objects, but it cannot read text or identify individuals.
+
+Codespaces installs Kokoro 0.9.4 for Emma, Heart and Bella. On an existing installation, run `python -m pip install kokoro==0.9.4` in the chat environment and restart the server. The first spoken reply downloads Kokoro's model and voice files on the server. The browser receives the generated audio and word timings.
+
+The integrations run in the chat served by `python chat.py <model-directory>` or a Codespace created from the updated main branch. The standalone projects are [AudioScope](https://github.com/WolfeusMishra/AudioScope), [Spectroscope](https://github.com/WolfeusMishra/Spectroscope) and [Fieldscope](https://github.com/WolfeusMishra/Fieldscope).
+
 ## Next Lyra upgrade checklist
 
 **First experiment.** Use [Vanilla run 2](../../actions/runs/51846343362) as the baseline. Its artifact expires on 8 January 2027. Keep the checkpoint in private GitHub storage before expiry. The default training script starts from SmolLM2, so explicitly load the saved model for this experiment.

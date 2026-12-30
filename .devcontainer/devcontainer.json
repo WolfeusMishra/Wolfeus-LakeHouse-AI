@@ -13,6 +13,6 @@
       "onAutoForward": "openBrowser"
     }
   },
-  "postCreateCommand": "python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu && python -m pip install .",
+  "postCreateCommand": "python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu && python -m pip install . kokoro==0.9.4",
   "postStartCommand": "bash .devcontainer/start.sh"
 }

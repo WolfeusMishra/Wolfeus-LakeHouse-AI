@@ -47,6 +47,29 @@
   @media (prefers-reduced-motion:reduce) {*,*::before {animation:none!important}}
   #status {color:#ffcb95;font-size:14px;margin:0 0 9px}
   #status:empty {margin:0}
+  #tools, #camera, #permission {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  #tools button, #camera button, #permission button, .read {
+    color:#d7e5f2;background:#1b2430;border:1px solid #364557;border-radius:12px;padding:7px 12px
+  }
+  #tools button[aria-pressed=true], #tools button:hover:enabled, .read:hover:enabled {
+    background:#213c49;color:var(--ink);border-color:#5b99af
+  }
+  #tools label {display:flex;align-items:center;gap:7px;font-size:14px;cursor:pointer}
+  #tools select {background:#181d25;color:inherit;font:inherit;padding:7px;border-radius:10px;border:1px solid #364557}
+  #tools {font-size:14px}
+  #tools small {width:100%;font-size:12px}
+  #camera video {width:min(100%,360px);max-height:28vh;object-fit:contain;background:#08090c;border-radius:12px}
+  #permission {font-size:14px;color:var(--ink)}
+  #permission span {flex:1 1 240px}
+  .answer p {font-size:19px}
+  .read {margin-top:8px;font-size:12px;padding:4px 10px}
+  @media (max-height:650px) {
+    header {padding:8px 0}
+    header small, footer small, #tools small {display:none}
+    footer {padding:6px 0}
+    #thread {padding:6px 0;min-height:50px}
+    main {overflow:auto}
+  }
   @media (max-width:560px) {
     header {padding:15px 0;gap:8px}
     .identity {gap:9px}
@@ -69,6 +92,27 @@
     <button id="retry" hidden>Try again</button>
   </section>
   <section hidden id="thread" role="log" aria-label="Conversation"></section>
+  <section id="tools" aria-label="Interaction options" hidden>
+    <button id="mic" aria-pressed="false" title="Ask a question with AudioScope">Speak</button>
+    <label><input id="captions" type="checkbox"> Keep captions</label>
+    <select id="voice" aria-label="Spectroscope voice">
+      <option value="bf_emma" selected>Emma</option>
+      <option value="browser">Browser voice</option>
+      <option value="af_heart">Lyra · Heart</option>
+      <option value="af_bella">Bella</option>
+    </select>
+    <button id="mute" hidden>Stop speech</button>
+    <small>AudioScope and browser voices may use online speech services. Ask “What can you see?” to use Fieldscope.</small>
+  </section>
+  <section id="permission" hidden>
+    <span id="cameraPrompt"></span>
+    <button id="allow">Allow camera</button>
+    <button id="deny">Cancel</button>
+  </section>
+  <section id="camera" hidden>
+    <video id="preview" muted playsinline></video>
+    <button id="closeCamera">Close camera</button>
+  </section>
   <div id="status" role="status"></div>
   <form hidden>
     <textarea aria-label="Message Lyra" placeholder="Ask Lyra a question…" rows="2" maxlength="2000" required></textarea>
@@ -88,6 +132,7 @@ const reset = document.querySelector('#reset')
 const send = document.querySelector('#send')
 const web = document.querySelector('#web')
 const messages = []
+const tools = document.querySelector('#tools')
 
 function bubble(role, text) {
   const node = document.createElement(role === "user" ? "p" : "article")
@@ -104,6 +149,7 @@ function bubble(role, text) {
 }
 
 function clearChat() {
+  clearInteractions()
   messages.length = 0
   thread.replaceChildren()
   bubble('assistant', 'What would you like to ask?')
@@ -123,7 +169,7 @@ async function waitForModel() {
       const state = await response.json()
       if (response.ok && state.ready === true) {
         startup.hidden = true
-        thread.hidden = reset.hidden = form.hidden = document.querySelector('footer').hidden = false
+        thread.hidden = reset.hidden = tools.hidden = form.hidden = document.querySelector('footer').hidden = false
         clearChat()
         return
       }
@@ -138,7 +184,6 @@ async function waitForModel() {
   retry.hidden = false
 }
 retry.onclick = () => location.reload()
-waitForModel()
 field.onkeydown = event => {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
     event.preventDefault()
@@ -148,24 +193,41 @@ field.onkeydown = event => {
 form.onsubmit = async event => {
   event.preventDefault()
   const content = field.value.trim()
-  if (!content || form.hidden || send.disabled) return
-  send.disabled = reset.disabled = field.disabled = web.disabled = true
+  if (!content || form.hidden || send.disabled || recording) return
+  stopSpeech()
+  const intent = visualIntent(content)
+  closeCamera()
+  setBusy(true)
+  reset.disabled = field.disabled = true
+  let scene = null
+  if (intent) {
+    try {
+      scene = await captureScene(intent)
+    } catch (error) {
+      statusLine.textContent = error.message
+      setBusy(false)
+      reset.disabled = field.disabled = false
+      field.focus()
+      return
+    }
+  }
   field.value = ''
   statusLine.textContent = ''
   const question = bubble('user', content)
-  const pending = bubble('assistant', web.checked ? 'Checking for relevant sources…' : 'Thinking…')
+  const pending = bubble('assistant', web.checked && !scene ? 'Checking for relevant sources…' : 'Thinking…')
   pending.classList.add('thinking')
   messages.push({role:'user', content})
   try {
     const response = await fetch('/chat', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:messages.slice(-11), web:web.checked})
+      body:JSON.stringify({messages:messages.slice(-11), web:web.checked && !scene, scene})
     })
     const result = await response.json()
     if (!response.ok) throw new Error(result.error)
     messages.push({role:'assistant', content:result.answer})
     pending.remove()
-    bubble('assistant', result.answer)
+    const answer = bubble('assistant', '')
+    const reply = addPlayback(answer, result.answer)
     if (result.sources?.length) {
       const panel = document.createElement('details')
       const label = document.createElement('summary')
@@ -185,6 +247,7 @@ form.onsubmit = async event => {
       thread.scrollTop = thread.scrollHeight
     }
     statusLine.textContent = result.status || ''
+    speakReply(reply)
   } catch (error) {
     messages.pop()
     pending.remove()
@@ -192,9 +255,12 @@ form.onsubmit = async event => {
     field.value = content
     statusLine.textContent = 'Could not get a reply. ' + error.message
   } finally {
-    send.disabled = reset.disabled = field.disabled = web.disabled = false
+    setBusy(false)
+    reset.disabled = field.disabled = false
     field.focus()
   }
 }
 </script>
+<script src="/interaction.js"></script>
+<script>waitForModel()</script>
 </html>
