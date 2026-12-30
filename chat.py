@@ -17,7 +17,7 @@ from retrieval import direct_evidence, resolve_topic, search, search_query, topi
 
 PAGE = Path(__file__).with_name("chat.html").read_bytes()
 NAME = "Lyra (Literally Your Responsive Assistant)"
-VERSION = "Vanilla"
+VERSION = "Generation 4"
 CREATOR = "Anurag Mishra aka Wolfeus developed me at Wolfeus LakeHouse using Hugging Face’s SmolLM2-135M-Instruct as the base model."
 if os.environ.get("CODESPACES") == "true":
     HOST = "I’m running in GitHub Codespaces. Your browser sends messages to the remote server, where I generate replies."
@@ -203,7 +203,8 @@ class Chat(BaseHTTPRequestHandler):
             return
         self.server.start_model()
         provider = b"Brave Search" if os.getenv("BRAVE_SEARCH_API_KEY") else b"Wikipedia"
-        self.send_body(200, PAGE.replace(b"{{provider}}", provider), "text/html; charset=utf-8")
+        page = PAGE.replace(b"{{provider}}", provider).replace(b"{{version}}", VERSION.encode())
+        self.send_body(200, page, "text/html; charset=utf-8")
 
     def do_POST(self):
         if self.path not in {"/chat", "/speech"} or self.headers.get_content_type() != "application/json":

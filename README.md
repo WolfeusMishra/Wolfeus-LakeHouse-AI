@@ -57,7 +57,7 @@ Each test uses a GitHub-hosted runner and the saved model. If the weights have e
 
 ## Lyra
 
-**Version** Vanilla (v1)
+**Version** Generation 4
 
 Lyra summarizes a software issue and suggests one next step. The [GitHub Actions workflow](../../actions/workflows/lyra.yml) trains on 30 synthetic examples and compares the result with [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) on six separate issues. The base model uses Apache 2.0. Lyra changes its weights through three epochs of supervised fine-tuning.
 
