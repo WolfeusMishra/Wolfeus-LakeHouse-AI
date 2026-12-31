@@ -141,16 +141,31 @@ def prepare():
 
     def grounded():
         for row, meta in rows("glaiveai/RAG-v1", "glaive_rag_v1.json"):
-            if row["answer_mode"].lower() != "grounded":
+            question = row["question"].strip()
+            if not 20 <= len(question) <= 300:
                 continue
-            match = re.fullmatch(r"Cited Documents: *0\s+Answer:\s*(.*)", row["answer"], re.S)
-            if not match or re.search(r"<co:(?!0>)", match[1]):
+            # Use a verbatim sentence from a cited document, never a generated claim.
+            cited = set(re.findall(r"<co:(\d+)>", row["answer"]))
+            if not cited:
                 continue
-            answer = re.sub(r"</?co:0>", "", match[1])
-            evidence = row["documents"].split("Document:1")[0].strip()
-            if not evidence or len(evidence) > 650:
-                continue
-            yield [user("Evidence: " + evidence + "\n" + row["question"])], answer, meta
+            terms = set(re.findall(r"[a-z]{4,}", question.lower())) - {"what", "that", "with", "from", "which", "this", "have", "does", "they", "their", "were"}
+            passages = []
+            for doc in re.split(r"(?=Document:\s*\d+)", row["documents"]):
+                match = re.match(r"Document:\s*(\d+)", doc)
+                if not match or match[1] not in cited:
+                    continue
+                body = doc.partition("Text:")[2]
+                for sentence in re.split(r"(?<=[.!?])\s+", body):
+                    if not 40 <= len(sentence) <= 270 or not sentence.endswith((".", "!", "?")):
+                        continue
+                    overlap = len(terms & set(re.findall(r"[a-z]{4,}", sentence.lower())))
+                    if overlap >= 2:
+                        passages.append((overlap, sentence, match[1]))
+            if passages:
+                passages.sort(key=lambda item: item[0], reverse=True)
+                _, answer, doc_id = passages[0]
+                evidence = " ".join(item[1] for item in passages[:2])
+                yield [user("Evidence: " + evidence + "\n" + question)], answer, meta + [doc_id]
 
     fill("everyday conversations", conversations(), 1800)
     fill("instruction following", instructions(), 1250)
