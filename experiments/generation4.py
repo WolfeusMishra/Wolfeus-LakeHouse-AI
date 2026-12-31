@@ -134,7 +134,7 @@ def prepare():
         for row, meta in rows("OpenAssistant/oasst1", "data/train-"):
             if row["lang"] != "en" or row.get("deleted") or not row.get("review_result"):
                 continue
-            if row["role"] == "prompter" and not row["parent_id"]:
+            if row["role"] == "prompter":
                 prompts[row["message_id"]] = row["text"]
             if row["role"] == "assistant" and row.get("rank") == 0 and row["parent_id"] in prompts:
                 yield [user(prompts[row["parent_id"]])], row["text"], meta + [row["message_id"]]
@@ -152,10 +152,10 @@ def prepare():
                 continue
             yield [user("Evidence: " + evidence + "\n" + row["question"])], answer, meta
 
-    fill("everyday conversations", conversations(), 1500)
-    fill("instruction following", instructions(), 1000)
-    fill("OpenAssistant", assistant(), 1000)
-    fill("grounded passages", grounded(), 750)
+    fill("everyday conversations", conversations(), 1800)
+    fill("instruction following", instructions(), 1250)
+    fill("OpenAssistant", assistant(), 500)
+    fill("grounded passages", grounded(), 700)
     fill("supportive conversation", support(), 500)
     fill("missing evidence", missing(), 250)
     assert len(examples) == 5000
